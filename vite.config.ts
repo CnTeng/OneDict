@@ -1,10 +1,8 @@
 import { resolve } from "node:path";
 import tailwindcss from "@tailwindcss/vite";
 import { type UserConfig, defineConfig, mergeConfig } from "vite";
-import { assetsPlugin } from "./build/assets.ts";
-import { iifePlugin } from "./build/iife.ts";
-import { manifestPlugin } from "./build/manifest.ts";
-import { MANIFESTS, type Target } from "./src/platforms/manifests/index.ts";
+import { MANIFESTS, type Target } from "./build/manifests/index.ts";
+import { assetsPlugin, iifePlugin, manifestPlugin } from "./build/plugins/index.ts";
 
 const strategies: Record<"browser" | "zotero", UserConfig> = {
   browser: {

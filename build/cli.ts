@@ -1,10 +1,10 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { type Target, createZoteroUpdate } from "@platforms/manifests";
 import AdmZip from "adm-zip";
 import { createBuilder } from "vite";
 import pkg from "../package.json" with { type: "json" };
+import { type Target, createZoteroUpdate } from "./manifests/index.ts";
 
 const resolve = (p: string) => path.resolve(import.meta.dirname, p);
 
