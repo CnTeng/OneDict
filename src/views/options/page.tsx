@@ -65,11 +65,20 @@ export function SettingsPage<T extends Record<string, unknown>>({
         }
       />
       {!loadError && (
-        <>
+        <form
+          aria-label={title}
+          class="space-y-4"
+          method="post"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (showConfigActions && dirty && !busy) void save();
+          }}
+        >
           <fieldset
             disabled={Boolean(busy) && !(allowEditingWhileFetching && busy === "fetch")}
             class="divide-border border-border divide-y rounded-md border"
           >
+            <legend class="sr-only">{title}</legend>
             {children}
           </fieldset>
           <SettingsFooter
@@ -77,11 +86,11 @@ export function SettingsPage<T extends Record<string, unknown>>({
             dirty={dirty}
             onReset={showConfigActions ? reset : undefined}
             onTest={showConfigActions ? () => void test(onTest) : undefined}
-            onSave={showConfigActions ? () => void save() : undefined}
+            showSave={showConfigActions}
           >
             {footerActions}
           </SettingsFooter>
-        </>
+        </form>
       )}
     </SettingsLayout>
   );

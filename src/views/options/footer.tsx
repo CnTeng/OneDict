@@ -9,7 +9,7 @@ interface SettingsFooterProps {
   dirty: boolean;
   onReset?: () => void;
   onTest?: () => void;
-  onSave?: () => void;
+  showSave: boolean;
   children?: ComponentChildren;
 }
 
@@ -18,7 +18,7 @@ export function SettingsFooter({
   dirty,
   onReset,
   onTest,
-  onSave,
+  showSave,
   children,
 }: SettingsFooterProps) {
   return (
@@ -47,14 +47,14 @@ export function SettingsFooter({
             <PlugZap class="size-4" />
           </Button>
         )}
-        {onSave && (
+        {showSave && (
           <Button
+            type="submit"
             variant="success"
             size="icon"
             label={t("settings.save")}
             loading={busy === "save"}
             disabled={Boolean(busy) || !dirty}
-            onClick={onSave}
           >
             <Save class="size-4" />
           </Button>
