@@ -1,167 +1,142 @@
 import { extractContext } from "@common/context";
 import { t } from "@common/i18n";
 import type { LookupRequest } from "@common/types";
-import {
-  type ReferenceElement,
-  autoUpdate,
-  computePosition,
-  flip,
-  inline,
-  offset,
-  shift,
-} from "@floating-ui/dom";
+import { autoUpdate, computePosition, flip, inline, offset, shift } from "@floating-ui/dom";
+import { useSignal, useSignalEffect } from "@preact/signals";
 import { Search } from "lucide-preact";
+import type { DOMAttributes } from "preact";
 import { useLayoutEffect, useRef } from "preact/hooks";
 
 const positionOptions = {
   placement: "right-start" as const,
-  middleware: [inline(), offset(8), flip(), shift({ padding: 8 })],
   strategy: "fixed" as const,
+  middleware: [inline(), offset(8), flip(), shift({ padding: 8 })],
 };
 
 export function ContentPopover({ host }: { host: HTMLElement }) {
   const buttonRef = useRef<HTMLButtonElement>(null);
-  const popoverRef = useRef<HTMLDivElement>(null);
-  const iframeRef = useRef<HTMLIFrameElement>(null);
+  const frameRef = useRef<HTMLIFrameElement>(null);
+  const lookup = useSignal<{ range: Range; request: LookupRequest }>();
+  const floating = useSignal<HTMLElement>();
+
+  const popoverEvents: DOMAttributes<HTMLElement> = {
+    onBeforeToggle: ({ currentTarget }) => {
+      currentTarget.style.visibility = "hidden";
+    },
+    onToggle: ({ currentTarget, newState }) => {
+      if (newState === "open") floating.value = currentTarget;
+      else if (floating.peek() === currentTarget) floating.value = undefined;
+    },
+  };
+
+  useSignalEffect(() => {
+    const element = floating.value;
+    const current = lookup.value;
+    if (!element || !current) return;
+    const { range } = current;
+    const reference = {
+      getBoundingClientRect: () => range.getBoundingClientRect(),
+      getClientRects: () => range.getClientRects() ?? [],
+      contextElement:
+        range.commonAncestorContainer instanceof Element
+          ? range.commonAncestorContainer
+          : (range.commonAncestorContainer.parentElement ?? document.documentElement),
+    };
+    element.style.visibility = "hidden";
+    return autoUpdate(reference, element, () => {
+      if (lookup.peek() !== current || !element.matches(":popover-open")) return;
+      if (range.collapsed || !range.getClientRects()?.length) {
+        element.hidePopover();
+        return;
+      }
+      void computePosition(reference, element, positionOptions).then(({ x, y }) => {
+        if (lookup.peek() !== current || !element.matches(":popover-open")) return;
+        Object.assign(element.style, { left: `${x}px`, top: `${y}px`, visibility: "visible" });
+      });
+    });
+  });
 
   useLayoutEffect(() => {
     const button = buttonRef.current;
-    const popover = popoverRef.current;
-    const iframe = iframeRef.current;
-    if (!button || !popover || !iframe) return;
+    const frame = frameRef.current;
+    if (!button || !frame) return;
 
     const controller = new AbortController();
     const options = { signal: controller.signal };
-    let request: LookupRequest | undefined;
-    let reference: ReferenceElement | undefined;
     let frameReady = false;
-    let stopButton: (() => void) | undefined;
-    let stopPopover: (() => void) | undefined;
-
-    button.popoverTargetElement = popover;
-    button.popoverTargetAction = "toggle";
-
-    const trackPosition = (element: HTMLElement) => {
-      if (!reference) return;
-      const currentReference = reference;
-      let active = true;
-      const stop = autoUpdate(currentReference, element, () => {
-        void computePosition(currentReference, element, positionOptions).then(({ x, y }) => {
-          if (!active) return;
-          Object.assign(element.style, { left: `${x}px`, top: `${y}px`, visibility: "visible" });
-          if (element === popover) iframe.style.visibility = "visible";
-        });
-      });
-      return () => {
-        active = false;
-        stop();
-      };
-    };
-
-    const hideButton = () => {
-      stopButton?.();
-      button.style.display = "none";
-    };
+    let sentRequest: LookupRequest | undefined;
 
     const sendLookup = () => {
-      if (!frameReady || !request || !popover.matches(":popover-open")) return;
-      iframe.contentWindow?.postMessage({ action: "onedict:lookup", data: request }, "*");
+      const request = lookup.peek()?.request;
+      if (!frameReady || !request || !frame.matches(":popover-open")) return;
+      if (sentRequest === request) return;
+      frame.contentWindow?.postMessage({ action: "onedict:lookup", data: request }, frame.src);
+      sentRequest = request;
     };
 
     window.addEventListener(
+      "click",
+      (event) => {
+        if (event.button !== 0 || event.composedPath().includes(host)) return;
+        const selection = document.getSelection();
+        if (selection?.type !== "Range") return;
+        const text = selection.toString().trim();
+        const range = selection.getRangeAt(0).cloneRange();
+        if (!text || !range.getClientRects()?.length) return;
+        const lang = document.documentElement.lang;
+        frame.hidePopover();
+        lookup.value = {
+          range,
+          request: { text, context: extractContext(range, lang) ?? { context: "", lang } },
+        };
+        button.showPopover();
+      },
+      { ...options, capture: true },
+    );
+    button.addEventListener("click", () => frame.showPopover(), options);
+    window.addEventListener(
       "message",
       (event) => {
-        if (event.source !== iframe.contentWindow || event.data?.action !== "onedict:ready") return;
-        frameReady = true;
-        sendLookup();
+        if (event.source === frame.contentWindow && event.data === "onedict:close")
+          frame.hidePopover();
       },
       options,
     );
-    document.addEventListener(
-      "mouseup",
-      (event) => {
-        if (event.composedPath().includes(host)) return;
-        const selection = document.getSelection();
-        if (!selection?.rangeCount) return;
-        const text = selection.toString().trim();
-        if (!text) return;
-        const range = selection.getRangeAt(0);
-        if (range.collapsed || !range.getClientRects()?.length) return;
-
-        hideButton();
-        request = {
-          text,
-          context: extractContext(range, document.documentElement.lang) ?? {
-            context: "",
-            lang: document.documentElement.lang,
-          },
-        };
-        reference = {
-          getBoundingClientRect: () => range.getBoundingClientRect(),
-          getClientRects: () => range.getClientRects() ?? [],
-          contextElement:
-            range.commonAncestorContainer instanceof Element
-              ? range.commonAncestorContainer
-              : (range.commonAncestorContainer.parentElement ?? document.documentElement),
-        };
-        Object.assign(button.style, { display: "", visibility: "hidden" });
-        stopButton = trackPosition(button);
-        if (popover.matches(":popover-open")) {
-          stopPopover?.();
-          stopPopover = trackPosition(popover);
-          sendLookup();
-        }
-      },
-      options,
-    );
-    document.addEventListener(
-      "mousedown",
-      (event) => {
-        const path = event.composedPath();
-        if (!path.includes(button) && !path.includes(popover)) hideButton();
-      },
-      options,
-    );
-    button.addEventListener("click", hideButton, options);
-    popover.addEventListener(
-      "toggle",
+    frame.addEventListener(
+      "load",
       () => {
-        stopPopover?.();
-        iframe.style.visibility = "hidden";
-        if (!popover.matches(":popover-open")) return;
-        stopPopover = trackPosition(popover);
+        frameReady = true;
+        sentRequest = undefined;
         sendLookup();
       },
       options,
     );
-
-    return () => {
-      controller.abort();
-      stopButton?.();
-      stopPopover?.();
-    };
-  }, [host]);
+    frame.addEventListener("toggle", sendLookup, options);
+    return () => controller.abort();
+  }, [host, lookup]);
 
   return (
     <>
       <button
+        {...popoverEvents}
         ref={buttonRef}
         type="button"
         class="onedict-floating-btn"
+        popover="hint"
         title={t("search.lookup")}
-        style={{ display: "none" }}
+        onMouseDown={(event) => event.preventDefault()}
       >
-        <Search />
+        <Search size={16} strokeWidth={2.25} />
       </button>
-      <div ref={popoverRef} class="onedict-popover" popover="auto">
-        <iframe
-          ref={iframeRef}
-          src={chrome.runtime.getURL("platforms/browser/content/frame.html")}
-          class="onedict-frame"
-          loading="lazy"
-          style={{ visibility: "hidden" }}
-        />
-      </div>
+      <iframe
+        {...popoverEvents}
+        ref={frameRef}
+        src={chrome.runtime.getURL("platforms/browser/content/frame.html")}
+        title={t("search.lookup")}
+        class="onedict-popover"
+        popover="auto"
+        loading="lazy"
+      />
     </>
   );
 }

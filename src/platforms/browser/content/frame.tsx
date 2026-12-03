@@ -3,7 +3,7 @@ import type { IAppServices, LookupRequest, WordLookupTask } from "@common/types"
 import { lookupRequestSchema } from "@common/types/lookup";
 import { LookupPanel } from "@views/lookup";
 import { render } from "preact";
-import { useEffect, useState } from "preact/hooks";
+import { useLayoutEffect, useState } from "preact/hooks";
 import * as z from "zod";
 import { createAppServices } from "../app";
 
@@ -19,7 +19,8 @@ function FrameApp({ services }: { services: IAppServices }) {
     tasks: WordLookupTask[];
   }>();
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    const controller = new AbortController();
     const onMessage = (event: MessageEvent) => {
       if (event.source !== window.parent) return;
       const message = lookupMessageSchema.safeParse(event.data);
@@ -32,29 +33,33 @@ function FrameApp({ services }: { services: IAppServices }) {
         tasks,
       }));
     };
-    window.addEventListener("message", onMessage);
-    window.parent.postMessage({ action: "onedict:ready" }, "*");
-    return () => window.removeEventListener("message", onMessage);
+    window.addEventListener("message", onMessage, { signal: controller.signal });
+    window.addEventListener(
+      "keydown",
+      (event) => {
+        if (event.key !== "Escape" || event.defaultPrevented) return;
+        if (document.querySelector(":modal, :popover-open")) return;
+        window.parent.postMessage("onedict:close", "*");
+      },
+      { signal: controller.signal },
+    );
+    return () => controller.abort();
   }, [services]);
 
   return (
-    <div class="bg-background text-foreground flex h-full min-h-0 flex-col overflow-hidden">
-      <div class="flex h-0 flex-1 flex-col">
-        <LookupPanel
-          key={lookup?.id}
-          audioService={services.audio}
-          tasks={lookup?.tasks}
-          request={lookup?.request}
-          ankiService={services.anki}
-          aiService={services.ai}
-        />
-      </div>
-    </div>
+    <LookupPanel
+      key={lookup?.id}
+      audioService={services.audio}
+      tasks={lookup?.tasks}
+      request={lookup?.request}
+      ankiService={services.anki}
+      aiService={services.ai}
+    />
   );
 }
 
 const app = document.createElement("div");
-app.className = "h-full";
+app.className = "bg-background text-foreground flex h-full min-h-0 flex-col overflow-hidden";
 const services = createAppServices();
 void i18n.changeLanguage(chrome.i18n.getUILanguage());
 document.documentElement.lang = i18n.resolvedLanguage ?? "en";

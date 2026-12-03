@@ -25,6 +25,7 @@
     "@lezer/common": "^1.5.3",
     "@lezer/highlight": "^1.2.5",
     "@lezer/markdown": "^1.8.0",
+    "@preact/signals": "^2.11.3",
     "cn": "^0.4.0",
     "i18next": "^26.4.3",
     "ky": "^2.2.0",
