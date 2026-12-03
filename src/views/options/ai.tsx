@@ -55,6 +55,9 @@ export function AiSettings({ configService, aiService, onDirtyChange }: AiSettin
       <SettingsRow label={t("ai.baseUrl")} htmlFor="ai-url" description={t("ai.baseUrlHint")}>
         <Input
           id="ai-url"
+          name="baseUrl"
+          type="url"
+          required
           value={config.baseUrl}
           onInput={(event) => {
             cancel("fetch");
@@ -65,6 +68,7 @@ export function AiSettings({ configService, aiService, onDirtyChange }: AiSettin
       <SettingsRow label={t("ai.apiKey")} htmlFor="ai-key" description={t("ai.apiKeyHint")}>
         <Input
           id="ai-key"
+          name="apiKey"
           type="password"
           value={config.apiKey}
           autocomplete="off"
@@ -91,6 +95,7 @@ export function AiSettings({ configService, aiService, onDirtyChange }: AiSettin
       <SettingsRow label={t("ai.language")} htmlFor="ai-language">
         <Select
           id="ai-language"
+          name="responseLanguage"
           value={config.responseLanguage}
           onChange={(event) => change({ responseLanguage: event.currentTarget.value })}
         >

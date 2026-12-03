@@ -30,6 +30,7 @@ export function FetchedSelect({
     <div class="flex flex-wrap gap-2">
       <Select
         id={id}
+        name={id}
         class="min-w-0 flex-1"
         value={value}
         disabled={loading || !options.length}

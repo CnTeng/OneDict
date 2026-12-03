@@ -100,6 +100,7 @@ export function BackupSettings({
         >
           <Select
             id="backup-destination"
+            name="destination"
             value={destination}
             onChange={(event) => {
               draft.clearStatus();
@@ -119,6 +120,8 @@ export function BackupSettings({
             >
               <Input
                 id="webdav-url"
+                name="url"
+                type="url"
                 value={config.url}
                 placeholder="https://example.com/dav/"
                 onInput={(event) => change({ url: event.currentTarget.value })}
@@ -127,6 +130,7 @@ export function BackupSettings({
             <SettingsRow label={t("webdav.username")} htmlFor="webdav-username">
               <Input
                 id="webdav-username"
+                name="username"
                 value={config.username}
                 autoComplete="off"
                 onInput={(event) => change({ username: event.currentTarget.value })}
@@ -135,6 +139,7 @@ export function BackupSettings({
             <SettingsRow label={t("webdav.password")} htmlFor="webdav-password">
               <Input
                 id="webdav-password"
+                name="password"
                 type="password"
                 value={config.password}
                 autoComplete="off"

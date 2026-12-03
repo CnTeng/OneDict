@@ -61,6 +61,9 @@ export function AnkiSettings({ configService, ankiService, onDirtyChange }: Anki
       <SettingsRow label={t("anki.connectUrl")} htmlFor="anki-url">
         <Input
           id="anki-url"
+          name="connectUrl"
+          type="url"
+          required
           value={config.connectUrl}
           placeholder={ankiConfigSchema.parse(undefined).connectUrl}
           onInput={(event) => change({ connectUrl: event.currentTarget.value })}
