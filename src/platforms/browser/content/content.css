@@ -1,74 +1,30 @@
+@import "tailwindcss/theme.css" layer(theme);
+@import "@assets/theme.css";
+
 :host {
-  display: block;
-  pointer-events: none;
-  --shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  --popover-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  @apply pointer-events-none block;
+  color-scheme: light dark;
 }
 
 .onedict-popover {
-  position: fixed;
-  left: 0;
-  top: 0;
-  z-index: 2147483647;
-  margin: 0;
-  padding: 0;
+  @apply pointer-events-auto fixed top-0 left-0 m-0 h-115 w-100 overflow-hidden rounded-lg bg-transparent p-0;
   border: none;
-  border-radius: 8px;
-  width: 400px;
-  height: 460px;
-  background: transparent;
-  overflow: hidden;
-  box-shadow: var(--popover-shadow);
-  pointer-events: auto;
-}
-
-.onedict-frame {
-  width: 100%;
-  height: 100%;
-  border: none;
-  display: block;
+  box-shadow: var(--shadow-lg);
 }
 
 .onedict-floating-btn {
   all: initial;
-  position: fixed;
-  left: 0;
-  top: 0;
-  z-index: 2147483647;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 6px;
-  background-color: #fff;
-  color: #111827;
-  box-shadow: var(--shadow);
-  cursor: pointer;
-  border: 1px solid #e5e7eb;
+  color-scheme: inherit;
+  @apply bg-background text-foreground pointer-events-auto fixed top-0 left-0 hidden size-7.5 cursor-pointer items-center justify-center rounded-[6px];
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--color-border);
   transition: background-color 0.15s ease;
-  pointer-events: auto;
+
+  &:popover-open {
+    @apply inline-flex;
+  }
 
   &:hover {
-    background-color: #f9fafb;
-  }
-
-  > svg {
-    width: 16px;
-    height: 16px;
-    stroke: currentColor;
-    stroke-width: 2.25;
-  }
-}
-
-@media (prefers-color-scheme: dark) {
-  .onedict-floating-btn {
-    background-color: #111827;
-    color: #f9fafb;
-    border-color: #374151;
-  }
-
-  .onedict-floating-btn:hover {
-    background-color: #1f2937;
+    @apply bg-muted;
   }
 }
