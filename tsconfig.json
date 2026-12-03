@@ -16,5 +16,5 @@
       "@views/*": ["./src/views/*"]
     }
   },
-  "include": ["build", "scripts", "src", "vite.config.ts"]
+  "include": ["build", "src", "vite.config.ts", "vitest.config.ts"]
 }
