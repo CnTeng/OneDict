@@ -1,5 +1,4 @@
 @import "@assets/theme.css";
-@import "@assets/scrollbar.css";
 @import "tailwindcss";
 
 html,
@@ -8,8 +7,7 @@ body {
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  @apply bg-background text-foreground;
 }
 
 body::before {
@@ -18,6 +16,6 @@ body::before {
   inset: 0;
   pointer-events: none;
   background:
-    linear-gradient(rgb(255 255 255 / 0.03), rgb(255 255 255 / 0.03)),
-    radial-gradient(circle at top, rgb(53 132 228 / 0.08), transparent 55%);
+    linear-gradient(--alpha(var(--color-white) / 3%), --alpha(var(--color-white) / 3%)),
+    radial-gradient(circle at top, --alpha(var(--color-primary) / 8%), transparent 55%);
 }

@@ -1,5 +1,4 @@
 @import "@assets/theme.css";
-@import "@assets/scrollbar.css";
 @import "tailwindcss" important;
 
 .onedict-popup {
@@ -10,8 +9,7 @@
   flex-direction: column;
 
   box-sizing: border-box;
-  color: var(--foreground);
-  background-color: var(--background);
+  @apply bg-background text-foreground;
 
   font-size: 14px;
   line-height: 1.5;

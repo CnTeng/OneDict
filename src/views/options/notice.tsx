@@ -9,12 +9,14 @@ interface SettingsStatus {
 
 const statusClasses: Record<SettingsStatus["level"], string> = {
   success: cn(
-    "bg-success/12 text-success border-[color:color-mix(in_srgb,var(--success)_45%,var(--border))]",
+    "bg-success/12 text-success border-[color:color-mix(in_srgb,var(--color-success)_45%,var(--color-border))]",
   ),
   error: cn(
-    "bg-destructive/12 text-destructive border-[color:color-mix(in_srgb,var(--destructive)_45%,var(--border))]",
+    "bg-destructive/12 text-destructive border-[color:color-mix(in_srgb,var(--color-destructive)_45%,var(--color-border))]",
   ),
-  info: cn("bg-info/12 text-info border-[color:color-mix(in_srgb,var(--info)_45%,var(--border))]"),
+  info: cn(
+    "bg-info/12 text-info border-[color:color-mix(in_srgb,var(--color-info)_45%,var(--color-border))]",
+  ),
 };
 
 const statusIcons = {
