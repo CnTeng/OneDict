@@ -4,10 +4,10 @@ import { Input } from "@views/components/input";
 import { Select } from "@views/components/select";
 import { useServices } from "@views/services";
 import { useEffect, useState } from "preact/hooks";
-import { useSettingsDraft } from "./draft";
 import { FetchedSelect } from "./fetched-select";
 import { SettingsPage } from "./page";
 import { SettingsRow } from "./row";
+import { useSettingsDraft } from "./use-draft";
 
 const explanationLanguages = [
   { value: "Chinese", label: "中文" },

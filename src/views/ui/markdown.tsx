@@ -134,10 +134,11 @@ function readMarkdownNode(node: SyntaxNode, source: string): ComponentChild[] {
   ];
 }
 
-export function MarkdownContent({ source }: { source: string }) {
+export function MarkdownContent({ source, class: className }: { source: string; class?: string }) {
   const nodes = useMemo(
     () => readMarkdownNode(markdownParser.parse(source).topNode, source),
     [source],
   );
+  if (className) return <div class={className}>{nodes}</div>;
   return <>{nodes}</>;
 }

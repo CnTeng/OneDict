@@ -1,6 +1,6 @@
 import { t } from "@common/i18n";
-import { IconButton } from "@views/components/button";
-import { Input } from "@views/components/input";
+import { IconButton } from "@views/ui/button";
+import { Input } from "@views/ui/input";
 import { Search, Settings } from "lucide-preact";
 import { useEffect, useRef } from "preact/hooks";
 

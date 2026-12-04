@@ -2,7 +2,7 @@ import { t } from "@common/i18n";
 import { Button } from "@views/components/button";
 import { PlugZap, RotateCcw, Save } from "lucide-preact";
 import type { ComponentChildren } from "preact";
-import type { SettingsAction } from "./action";
+import type { SettingsAction } from "./use-action";
 
 interface SettingsFooterProps {
   busy?: SettingsAction;

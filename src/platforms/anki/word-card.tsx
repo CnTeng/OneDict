@@ -1,11 +1,9 @@
 import type { IAudioService, WordEntry } from "@common/types";
-import { Context } from "@views/components/context";
-import {
-  WordDefinitions,
-  WordHeader,
-  WordMetadata,
-  WordPronunciations,
-} from "@views/components/word";
+import { Context } from "@views/card/context";
+import { WordDefinitions } from "@views/card/definition";
+import { CardHeader } from "@views/card/header";
+import { WordMetadata } from "@views/card/metadata";
+import { WordPronunciations } from "@views/card/pronunciations";
 import { CardLayout } from "./card-layout";
 
 interface WordCardFrontProps {
@@ -17,8 +15,8 @@ interface WordCardFrontProps {
 export function WordCardFront({ entry, context, audioService }: WordCardFrontProps) {
   return (
     <CardLayout side="front">
-      <WordHeader
-        word={entry.word}
+      <CardHeader
+        title={entry.word}
         source={entry.metadata.providerName}
         class="mb-4 justify-center"
       />

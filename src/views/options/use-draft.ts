@@ -3,7 +3,7 @@ import { t } from "@common/i18n";
 import type { IConfigStore } from "@common/types";
 import { useLayoutEffect, useState } from "preact/hooks";
 import type * as z from "zod";
-import { useSettingsAction } from "./action";
+import { useSettingsAction } from "./use-action";
 
 export type SettingsDraft<T extends Record<string, unknown>> = ReturnType<
   typeof useSettingsDraft<T>

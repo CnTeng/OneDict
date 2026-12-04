@@ -1,6 +1,6 @@
 import { t } from "@common/i18n";
+import { MarkdownContent } from "@views/ui/markdown";
 import { cn } from "cn";
-import { MarkdownContent } from "../markdown";
 
 interface ContextProps {
   context?: string;

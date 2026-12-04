@@ -4,10 +4,10 @@ import { Button } from "@views/components/button";
 import { Input } from "@views/components/input";
 import { useServices } from "@views/services";
 import { useEffect, useState } from "preact/hooks";
-import { useSettingsDraft } from "./draft";
 import { FetchedSelect } from "./fetched-select";
 import { SettingsPage } from "./page";
 import { SettingsRow } from "./row";
+import { useSettingsDraft } from "./use-draft";
 
 export function AnkiSettings({ onDirtyChange }: { onDirtyChange?: (dirty: boolean) => void }) {
   const { config: configService, anki: ankiService } = useServices();
