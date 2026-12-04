@@ -1,33 +1,23 @@
-import type { LookupRequest, WordLookupTask } from "@common/types";
-import { SearchBar } from "@views/components/search-bar";
+import type { LookupRequest } from "@common/types";
 import { LookupPanel } from "@views/lookup";
-import { useServices } from "@views/services";
 import { useState } from "preact/hooks";
 import { mountPage } from "../mount";
+import { SearchBar } from "./search-bar";
 
 function PopupApp() {
-  const { dictionary } = useServices();
-  const [lookup, setLookup] = useState<{
-    id: number;
-    request: LookupRequest;
-    tasks: WordLookupTask[];
-  }>();
+  const [request, setRequest] = useState<LookupRequest>();
 
   return (
     <div
       class="border-border/60 bg-background/96 text-foreground flex h-12 min-h-0 flex-col overflow-hidden border shadow-lg backdrop-blur-sm transition-[height] duration-300 ease-out data-[state=expanded]:h-120"
-      data-state={lookup ? "expanded" : "collapsed"}
+      data-state={request ? "expanded" : "collapsed"}
     >
       <SearchBar
         onOpenSettings={() => void chrome.runtime.openOptionsPage()}
-        onSearch={(text) => {
-          const request = { text };
-          const tasks = dictionary.lookup(request);
-          setLookup((current) => ({ id: (current?.id ?? 0) + 1, request, tasks }));
-        }}
+        onSearch={(text) => setRequest({ text })}
       />
       <div class="flex min-h-0 flex-1 flex-col overflow-hidden">
-        <LookupPanel key={lookup?.id} tasks={lookup?.tasks} request={lookup?.request} />
+        <LookupPanel request={request} />
       </div>
     </div>
   );

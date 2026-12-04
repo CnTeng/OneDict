@@ -35,7 +35,7 @@ const handler = (event: _ZoteroTypes.Reader.EventParams<"renderTextSelectionPopu
   const dispose = mountRoot(
     root,
     <ServicesProvider services={services}>
-      <LookupPanel tasks={services.dictionary.lookup(request)} request={request} />
+      <LookupPanel request={request} />
     </ServicesProvider>,
     () => mountedPopups.delete(dispose),
   );

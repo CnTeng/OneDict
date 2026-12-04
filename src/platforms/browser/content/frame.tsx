@@ -1,7 +1,6 @@
-import type { LookupRequest, WordLookupTask } from "@common/types";
+import type { LookupRequest } from "@common/types";
 import { lookupRequestSchema } from "@common/types/lookup";
 import { LookupPanel } from "@views/lookup";
-import { useServices } from "@views/services";
 import { useLayoutEffect, useState } from "preact/hooks";
 import * as z from "zod";
 import { mountPage } from "../mount";
@@ -12,28 +11,19 @@ const lookupMessageSchema = z.object({
 });
 
 function FrameApp() {
-  const { dictionary } = useServices();
-  const [lookup, setLookup] = useState<{
-    id: number;
-    request: LookupRequest;
-    tasks: WordLookupTask[];
-  }>();
+  const [request, setRequest] = useState<LookupRequest>();
 
   useLayoutEffect(() => {
     const controller = new AbortController();
-    const onMessage = (event: MessageEvent) => {
-      if (event.source !== window.parent) return;
-      const message = lookupMessageSchema.safeParse(event.data);
-      if (!message.success) return;
-      const request = message.data.data;
-      const tasks = dictionary.lookup(request);
-      setLookup((current) => ({
-        id: (current?.id ?? 0) + 1,
-        request,
-        tasks,
-      }));
-    };
-    window.addEventListener("message", onMessage, { signal: controller.signal });
+    window.addEventListener(
+      "message",
+      (event: MessageEvent) => {
+        if (event.source !== window.parent) return;
+        const message = lookupMessageSchema.safeParse(event.data);
+        if (message.success) setRequest(message.data.data);
+      },
+      { signal: controller.signal },
+    );
     window.addEventListener(
       "keydown",
       (event) => {
@@ -44,9 +34,9 @@ function FrameApp() {
       { signal: controller.signal },
     );
     return () => controller.abort();
-  }, [dictionary]);
+  }, []);
 
-  return <LookupPanel key={lookup?.id} tasks={lookup?.tasks} request={lookup?.request} />;
+  return <LookupPanel request={request} />;
 }
 
 mountPage(<FrameApp />, {

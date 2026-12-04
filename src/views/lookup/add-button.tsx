@@ -1,6 +1,6 @@
 import { errorMessage } from "@common/error";
 import { t } from "@common/i18n";
-import { IconButton } from "@views/components/button";
+import { IconButton } from "@views/ui/button";
 import { Check, Plus, X } from "lucide-preact";
 import { useState } from "preact/hooks";
 
