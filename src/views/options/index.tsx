@@ -1,5 +1,5 @@
 import { t } from "@common/i18n";
-import { Sidebar, type SidebarItem, SidebarPanel } from "@views/components/sidebar";
+import { Sidebar, type SidebarItem, SidebarPanel } from "@views/ui/sidebar";
 import { FolderArchive, Info, Sparkles, Star } from "lucide-preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { AboutSettings } from "./about";
