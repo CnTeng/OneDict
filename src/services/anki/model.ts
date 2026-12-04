@@ -1,7 +1,7 @@
 import type { AnkiCardAssets, AnkiModel, AnkiModelTemplate } from "@common/anki";
 import { t } from "@common/i18n";
 import * as z from "zod";
-import { ANKI_MODEL_NAME, createTextModel, createWordModel } from "./builtin";
+import { createTextModel, createWordModel } from "./builtin";
 import type { AnkiRequest } from "./request";
 
 const emptyResultSchema = z.null().transform(() => undefined);
@@ -118,23 +118,11 @@ function updateModelStyling(request: AnkiRequest, modelName: string, css: string
   });
 }
 
-async function updateModelTemplates(
+function updateModelTemplates(
   request: AnkiRequest,
   modelName: string,
   templates: AnkiModelTemplate[],
 ): Promise<void> {
-  const current = await request("modelTemplates", modelTemplatesSchema, { modelName });
-  const legacyNames = modelName === ANKI_MODEL_NAME ? ["OneDict", "Word"] : ["OneDict AI", "Text"];
-  for (const { Name } of templates) {
-    if (Name in current) continue;
-    const legacyName = legacyNames.find((name) => name in current);
-    if (!legacyName) throw new Error(t("anki.missingTemplate", { model: modelName, name: Name }));
-    await request("modelTemplateRename", emptyResultSchema, {
-      modelName,
-      oldTemplateName: legacyName,
-      newTemplateName: Name,
-    });
-  }
   return request("updateModelTemplates", emptyResultSchema, {
     model: {
       name: modelName,

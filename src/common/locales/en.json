@@ -88,7 +88,6 @@
     "missingFields": "{{model}} is missing required fields. Please run Setup Template.",
     "templateOutdated": "{{model}} template is out of date. Please run Setup Template.",
     "cardTypesOutdated": "{{model}} card types are out of date. Please run Setup Template.",
-    "missingTemplate": "{{model}} is missing its card template: {{name}}.",
     "title": "Anki"
   },
   "common": {

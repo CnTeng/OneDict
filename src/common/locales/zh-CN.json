@@ -88,7 +88,6 @@
     "missingFields": "{{model}} 缺少必要字段，请运行“设置模板”。",
     "templateOutdated": "{{model}} 模板已过期，请运行“设置模板”。",
     "cardTypesOutdated": "{{model}} 卡片类型已过期，请运行“设置模板”。",
-    "missingTemplate": "{{model}} 缺少卡片模板：{{name}}。",
     "title": "Anki"
   },
   "common": {
