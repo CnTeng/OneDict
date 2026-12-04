@@ -13,7 +13,7 @@ import {
   ANKI_MODEL_NAME,
   ANKI_TAG,
   ANKI_TEMPLATE_VERSION,
-  ANKI_TEXT_MODEL,
+  ANKI_TEXT_MODEL_NAME,
   ANKI_TEXT_TEMPLATE_VERSION,
 } from "./builtin";
 import type { AnkiRequest } from "./request";
@@ -97,7 +97,7 @@ export async function createTextNote(
   if (!entry.text.trim() || !entry.explanation.trim()) throw new Error(t("errors.textCard"));
   await createNote(request, {
     deckName,
-    modelName: ANKI_TEXT_MODEL.modelName,
+    modelName: ANKI_TEXT_MODEL_NAME,
     fields: {
       text: encodeFieldText(entry.text.trim()),
       context: encodeFieldText(context?.trim() ?? ""),

@@ -1,9 +1,9 @@
-import type { TextEntry, WordEntry } from "@common/types";
+import type { AnkiCardAssets, TextEntry, WordEntry } from "@common/types";
 import {
-  ANKI_MODEL,
   ANKI_TEMPLATE_MARKER,
-  ANKI_TEXT_MODEL,
   ANKI_TEXT_TEMPLATE_MARKER,
+  createTextModel,
+  createWordModel,
 } from "./builtin";
 import { getDecks } from "./deck";
 import { checkModel, syncModel } from "./model";
@@ -13,7 +13,11 @@ import { type AnkiRequest, createAnkiRequest } from "./request";
 export class AnkiClient {
   private readonly request: AnkiRequest;
 
-  constructor(baseUrl: string, signal?: AbortSignal) {
+  constructor(
+    baseUrl: string,
+    private readonly assets: AnkiCardAssets,
+    signal?: AbortSignal,
+  ) {
     this.request = createAnkiRequest(baseUrl, signal);
   }
 
@@ -22,18 +26,18 @@ export class AnkiClient {
   }
 
   syncTemplate(): Promise<void> {
-    return syncModel(this.request);
+    return syncModel(this.request, this.assets);
   }
 
   createWordNote(deckName: string, entry: WordEntry, context?: string): Promise<void> {
-    return checkModel(this.request, ANKI_MODEL, ANKI_TEMPLATE_MARKER).then(() =>
+    return checkModel(this.request, createWordModel(this.assets), ANKI_TEMPLATE_MARKER).then(() =>
       createWordNote(this.request, deckName, entry, context),
     );
   }
 
   createTextNote(deckName: string, entry: TextEntry, context?: string): Promise<void> {
-    return checkModel(this.request, ANKI_TEXT_MODEL, ANKI_TEXT_TEMPLATE_MARKER).then(() =>
-      createTextNote(this.request, deckName, entry, context),
+    return checkModel(this.request, createTextModel(this.assets), ANKI_TEXT_TEMPLATE_MARKER).then(
+      () => createTextNote(this.request, deckName, entry, context),
     );
   }
 }

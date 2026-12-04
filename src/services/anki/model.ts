@@ -1,8 +1,7 @@
 import { t } from "@common/i18n";
-import type { AnkiModel, AnkiModelTemplate } from "@common/types";
-import { ANKI_CARD_SCRIPT } from "@platforms/anki/template";
+import type { AnkiCardAssets, AnkiModel, AnkiModelTemplate } from "@common/types";
 import * as z from "zod";
-import { ANKI_MODEL, ANKI_TEXT_MODEL } from "./builtin";
+import { ANKI_MODEL_NAME, createTextModel, createWordModel } from "./builtin";
 import type { AnkiRequest } from "./request";
 
 const emptyResultSchema = z.null().transform(() => undefined);
@@ -43,10 +42,10 @@ export async function checkModel(
     );
 }
 
-export async function syncModel(request: AnkiRequest): Promise<void> {
-  await request("storeMediaFile", z.literal(ANKI_CARD_SCRIPT.filename), ANKI_CARD_SCRIPT);
+export async function syncModel(request: AnkiRequest, assets: AnkiCardAssets): Promise<void> {
+  await request("storeMediaFile", z.literal(assets.script.filename), assets.script);
   const models = await getModels(request);
-  for (const model of [ANKI_MODEL, ANKI_TEXT_MODEL]) {
+  for (const model of [createWordModel(assets), createTextModel(assets)]) {
     await (models.includes(model.modelName)
       ? updateModel(request, model)
       : createModel(request, model));
@@ -125,8 +124,7 @@ async function updateModelTemplates(
   templates: AnkiModelTemplate[],
 ): Promise<void> {
   const current = await request("modelTemplates", modelTemplatesSchema, { modelName });
-  const legacyNames =
-    modelName === ANKI_MODEL.modelName ? ["OneDict", "Word"] : ["OneDict AI", "Text"];
+  const legacyNames = modelName === ANKI_MODEL_NAME ? ["OneDict", "Word"] : ["OneDict AI", "Text"];
   for (const { Name } of templates) {
     if (Name in current) continue;
     const legacyName = legacyNames.find((name) => name in current);
