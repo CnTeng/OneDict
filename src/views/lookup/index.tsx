@@ -1,18 +1,12 @@
 import { t } from "@common/i18n";
-import type {
-  IAiService,
-  IAnkiService,
-  IAudioService,
-  LookupRequest,
-  WordLookupTask,
-} from "@common/types";
+import type { LookupRequest, WordLookupTask } from "@common/types";
 import {
   Sidebar,
   type SidebarItem,
   type SidebarItemState,
   SidebarPanel,
 } from "@views/components/sidebar";
-import { LoaderCircle, SearchX, Sparkles } from "lucide-preact";
+import { LoaderCircle, Sparkles } from "lucide-preact";
 import { useEffect, useReducer, useState } from "preact/hooks";
 import {
   TEXT_SOURCE_ID,
@@ -28,18 +22,9 @@ import { WordLookup } from "./word";
 interface LookupPanelProps {
   tasks?: WordLookupTask[];
   request?: LookupRequest;
-  ankiService?: IAnkiService;
-  audioService: IAudioService;
-  aiService?: IAiService;
 }
 
-export function LookupPanel({
-  tasks,
-  request,
-  ankiService,
-  audioService,
-  aiService,
-}: LookupPanelProps) {
+export function LookupPanel({ tasks, request }: LookupPanelProps) {
   const [state, dispatch] = useReducer(reduceLookup, initialLookupState);
   const [textState, setTextState] = useState<SidebarItemState>("idle");
 
@@ -64,15 +49,12 @@ export function LookupPanel({
     dispatch({ type: "context", providerId, value });
   if (status === "loading")
     return <StatusMessage message={t("lookup.loading")} icon={LoaderCircle} spin />;
-  if (results.length === 0 && !aiService) {
-    return <StatusMessage message={t("lookup.noDictionaries")} icon={SearchX} />;
-  }
 
   const selected =
     results.find(({ providerId }) => providerId === selectedProviderId) ?? results[0];
 
   const items: SidebarItem[] = [
-    ...(request && aiService
+    ...(request
       ? [
           {
             id: TEXT_SOURCE_ID,
@@ -111,27 +93,23 @@ export function LookupPanel({
           </span>
         </header>
       )}
-      {request && aiService && (
+      {request && (
         <SidebarPanel itemId={TEXT_SOURCE_ID} class="overflow-hidden">
           <TextLookup
             request={request}
-            aiService={aiService}
             active={textSelected}
             onStateChange={setTextState}
-            ankiService={ankiService}
             contextDraft={contextDrafts[TEXT_SOURCE_ID] ?? request.context?.context ?? ""}
             onContextChange={(value) => onContextChange(TEXT_SOURCE_ID, value)}
           />
         </SidebarPanel>
       )}
       <SidebarPanel key={selected?.providerId} itemId={selected?.providerId} active={!textSelected}>
-        {results.length === 0 && aiService ? (
+        {results.length === 0 ? (
           <StatusMessage message={t("lookup.aiHint")} icon={Sparkles} />
         ) : (
           <WordLookup
             result={selected}
-            ankiService={ankiService}
-            audioService={audioService}
             context={
               selected && (contextDrafts[selected.providerId] ?? request?.context?.context ?? "")
             }

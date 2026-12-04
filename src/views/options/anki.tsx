@@ -1,22 +1,17 @@
 import { t } from "@common/i18n";
-import type { IAnkiConfigService, IAnkiService } from "@common/types";
 import { ankiConfigSchema } from "@common/types/config";
 import { Button } from "@views/components/button";
 import { Input } from "@views/components/input";
+import { useServices } from "@views/services";
 import { useEffect, useState } from "preact/hooks";
 import { useSettingsDraft } from "./draft";
 import { FetchedSelect } from "./fetched-select";
 import { SettingsPage } from "./page";
 import { SettingsRow } from "./row";
 
-interface AnkiSettingsProps {
-  configService: IAnkiConfigService;
-  ankiService: IAnkiService;
-  onDirtyChange?: (dirty: boolean) => void;
-}
-
-export function AnkiSettings({ configService, ankiService, onDirtyChange }: AnkiSettingsProps) {
-  const draft = useSettingsDraft(configService, ankiConfigSchema, onDirtyChange);
+export function AnkiSettings({ onDirtyChange }: { onDirtyChange?: (dirty: boolean) => void }) {
+  const { config: configService, anki: ankiService } = useServices();
+  const draft = useSettingsDraft(configService.anki, ankiConfigSchema, onDirtyChange);
   const { config, busy, change, cancel, runAction } = draft;
   const [deckOptions, setDeckOptions] = useState<string[]>([]);
   useEffect(() => {

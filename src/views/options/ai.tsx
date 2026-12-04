@@ -1,8 +1,8 @@
 import { t } from "@common/i18n";
-import type { IAiConfigService, IAiService } from "@common/types";
 import { aiConfigSchema } from "@common/types/config";
 import { Input } from "@views/components/input";
 import { Select } from "@views/components/select";
+import { useServices } from "@views/services";
 import { useEffect, useState } from "preact/hooks";
 import { useSettingsDraft } from "./draft";
 import { FetchedSelect } from "./fetched-select";
@@ -19,14 +19,9 @@ const explanationLanguages = [
   { value: "Spanish", label: "Español" },
 ];
 
-interface AiSettingsProps {
-  configService: IAiConfigService;
-  aiService: IAiService;
-  onDirtyChange?: (dirty: boolean) => void;
-}
-
-export function AiSettings({ configService, aiService, onDirtyChange }: AiSettingsProps) {
-  const draft = useSettingsDraft(configService, aiConfigSchema, onDirtyChange);
+export function AiSettings({ onDirtyChange }: { onDirtyChange?: (dirty: boolean) => void }) {
+  const { config: configService, ai: aiService } = useServices();
+  const draft = useSettingsDraft(configService.ai, aiConfigSchema, onDirtyChange);
   const { config, busy, change, cancel, runAction } = draft;
   const [models, setModels] = useState<string[]>([]);
   useEffect(() => {

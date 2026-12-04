@@ -1,7 +1,7 @@
 import { errorMessage } from "@common/error";
 import { t } from "@common/i18n";
-import type { IAnkiService, IAudioService } from "@common/types";
 import { WordDefinition, WordMetadata, WordPronunciations } from "@views/components/word";
+import { useServices } from "@views/services";
 import { LoaderCircle, SearchX, TriangleAlert } from "lucide-preact";
 import { AddButton } from "./add-button";
 import { LookupLayout } from "./layout";
@@ -10,17 +10,14 @@ import { StatusMessage } from "./status";
 
 export function WordLookup({
   result,
-  ankiService,
-  audioService,
   context = "",
   onContextChange,
 }: {
   result?: WordLookupState;
-  ankiService?: IAnkiService;
-  audioService: IAudioService;
   context?: string;
   onContextChange: (value: string) => void;
 }) {
+  const { anki, audio } = useServices();
   if (!result) return <StatusMessage message={t("lookup.empty")} icon={SearchX} />;
   if (result.result.status === "loading") {
     return (
@@ -62,7 +59,7 @@ export function WordLookup({
         <WordMetadata metadata={entry.metadata} className="mb-2.5" />
         <WordPronunciations
           pronunciations={entry.pronunciations}
-          audioService={audioService}
+          audioService={audio}
           className="mb-2.5 gap-3.5"
         />
         {entry.definitions.length > 0 && (
@@ -73,19 +70,17 @@ export function WordLookup({
                 definition={definition}
                 index={index}
                 actions={
-                  ankiService && (
-                    <AddButton
-                      key={JSON.stringify([
-                        entry.word,
-                        entry.metadata.providerId,
-                        definition,
-                        context,
-                      ])}
-                      onAdd={() =>
-                        ankiService.createWordNote({ ...entry, definitions: [definition] }, context)
-                      }
-                    />
-                  )
+                  <AddButton
+                    key={JSON.stringify([
+                      entry.word,
+                      entry.metadata.providerId,
+                      definition,
+                      context,
+                    ])}
+                    onAdd={() =>
+                      anki.createWordNote({ ...entry, definitions: [definition] }, context)
+                    }
+                  />
                 }
               />
             ))}

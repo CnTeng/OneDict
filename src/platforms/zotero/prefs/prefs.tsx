@@ -1,4 +1,5 @@
 import { OptionsPage } from "@views/options";
+import { ServicesProvider } from "@views/services";
 import { createAppServices } from "../app";
 import { mountRoot } from "../mount";
 
@@ -11,17 +12,12 @@ export function mountPrefs(document: Document) {
   const root = doc.getElementById("onedict-prefpane-main");
   if (!root) return;
 
-  const services = createAppServices();
-
   mountedPrefs.get(doc)?.();
   const dispose = mountRoot(
     root,
-    <OptionsPage
-      configService={services.config}
-      ankiService={services.anki}
-      aiService={services.ai}
-      onOpenLink={(url) => Zotero.launchURL(url)}
-    />,
+    <ServicesProvider services={createAppServices()}>
+      <OptionsPage onOpenLink={(url) => Zotero.launchURL(url)} />
+    </ServicesProvider>,
     () => {
       if (mountedPrefs.get(doc) === dispose) mountedPrefs.delete(doc);
     },

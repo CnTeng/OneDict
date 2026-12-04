@@ -1,7 +1,8 @@
 import { t } from "@common/i18n";
-import type { ConfigBackup, ConfigBackupTarget, IConfigService } from "@common/types";
+import type { ConfigBackup, ConfigBackupTarget } from "@common/types";
 import { webdavConfigSchema } from "@common/types/config";
 import { Button, Dialog, Input, Select } from "@views/components";
+import { useServices } from "@views/services";
 import { FileInput, FileOutput } from "lucide-preact";
 import type { ComponentProps } from "preact";
 import { useEffect, useState } from "preact/hooks";
@@ -10,13 +11,8 @@ import { SettingsNotice } from "./notice";
 import { SettingsPage } from "./page";
 import { SettingsRow } from "./row";
 
-export function BackupSettings({
-  configService,
-  onDirtyChange,
-}: {
-  configService: IConfigService;
-  onDirtyChange: (dirty: boolean) => void;
-}) {
+export function BackupSettings({ onDirtyChange }: { onDirtyChange: (dirty: boolean) => void }) {
+  const { config: configService } = useServices();
   const draft = useSettingsDraft(configService.webdav, webdavConfigSchema, onDirtyChange);
   const { config, busy, change, cancel, runAction } = draft;
   const [destination, setDestination] = useState("local");
