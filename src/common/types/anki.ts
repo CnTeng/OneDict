@@ -4,6 +4,13 @@ export interface AnkiModelTemplate {
   Back: string;
 }
 
+export interface AnkiCardAssets {
+  readonly script: { filename: string; data: string };
+  readonly css: string;
+  readonly wordTemplate: AnkiModelTemplate;
+  readonly textTemplate: AnkiModelTemplate;
+}
+
 export interface AnkiModel {
   modelName: string;
   inOrderFields: string[];
