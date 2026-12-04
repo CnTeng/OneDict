@@ -1,11 +1,12 @@
 import { errorMessage } from "@common/error";
 import { t } from "@common/i18n";
-import type { IAiService, IAnkiService, LookupRequest } from "@common/types";
+import type { LookupRequest } from "@common/types";
 import { Badge } from "@views/components/badge";
 import { IconButton } from "@views/components/button";
 import { Editor } from "@views/components/editor";
 import type { SidebarItemState } from "@views/components/sidebar";
 import { TextExplanation } from "@views/components/text";
+import { useServices } from "@views/services";
 import { Eye, LoaderCircle, RefreshCw, SquarePen, TriangleAlert, X } from "lucide-preact";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { AddButton } from "./add-button";
@@ -14,23 +15,20 @@ import { StatusMessage } from "./status";
 
 interface TextLookupProps {
   request: LookupRequest;
-  aiService: IAiService;
   active: boolean;
   contextDraft: string;
   onContextChange: (value: string) => void;
-  ankiService?: IAnkiService;
   onStateChange?: (state: SidebarItemState) => void;
 }
 
 export function TextLookup({
   request,
-  aiService,
   active,
   contextDraft,
   onContextChange,
-  ankiService,
   onStateChange,
 }: TextLookupProps) {
+  const { ai: aiService, anki: ankiService } = useServices();
   const { text, context } = request;
   const [draft, setDraft] = useState("");
   const [streamed, setStreamed] = useState("");
@@ -139,21 +137,19 @@ export function TextLookup({
               >
                 <EditIcon class="size-4" />
               </IconButton>
-              {ankiService && (
-                <AddButton
-                  key={JSON.stringify([text, contextDraft, draft])}
-                  disabled={!draft.trim() || loading}
-                  onAdd={() =>
-                    ankiService.createTextNote(
-                      {
-                        text,
-                        explanation: draft,
-                      },
-                      contextDraft,
-                    )
-                  }
-                />
-              )}
+              <AddButton
+                key={JSON.stringify([text, contextDraft, draft])}
+                disabled={!draft.trim() || loading}
+                onAdd={() =>
+                  ankiService.createTextNote(
+                    {
+                      text,
+                      explanation: draft,
+                    },
+                    contextDraft,
+                  )
+                }
+              />
             </>
           )}
           {loading && (

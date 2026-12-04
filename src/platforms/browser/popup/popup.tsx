@@ -1,12 +1,14 @@
 import { i18n } from "@common/i18n";
-import type { IAppServices, LookupRequest, WordLookupTask } from "@common/types";
+import type { LookupRequest, WordLookupTask } from "@common/types";
+import { SearchBar } from "@views/components/search-bar";
 import { LookupPanel } from "@views/lookup";
-import { SearchBar } from "@views/search-bar";
+import { ServicesProvider, useServices } from "@views/services";
 import { render } from "preact";
 import { useState } from "preact/hooks";
 import { createAppServices } from "../app";
 
-function PopupApp({ services }: { services: IAppServices }) {
+function PopupApp() {
+  const { dictionary } = useServices();
   const [lookup, setLookup] = useState<{
     id: number;
     request: LookupRequest;
@@ -22,30 +24,27 @@ function PopupApp({ services }: { services: IAppServices }) {
         onOpenSettings={() => void chrome.runtime.openOptionsPage()}
         onSearch={(text) => {
           const request = { text };
-          const tasks = services.dictionary.lookup(request);
+          const tasks = dictionary.lookup(request);
           setLookup((current) => ({ id: (current?.id ?? 0) + 1, request, tasks }));
         }}
       />
       <div class="flex min-h-0 flex-1 flex-col overflow-hidden">
-        <LookupPanel
-          key={lookup?.id}
-          audioService={services.audio}
-          tasks={lookup?.tasks}
-          request={lookup?.request}
-          ankiService={services.anki}
-          aiService={services.ai}
-        />
+        <LookupPanel key={lookup?.id} tasks={lookup?.tasks} request={lookup?.request} />
       </div>
     </div>
   );
 }
 
 function init() {
-  const services = createAppServices();
   void i18n.changeLanguage(chrome.i18n.getUILanguage());
   document.documentElement.lang = i18n.resolvedLanguage ?? "en";
   const app = document.createElement("div");
-  render(<PopupApp services={services} />, app);
+  render(
+    <ServicesProvider services={createAppServices()}>
+      <PopupApp />
+    </ServicesProvider>,
+    app,
+  );
   document.body.append(app);
   window.addEventListener(
     "pagehide",

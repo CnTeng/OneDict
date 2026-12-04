@@ -1,5 +1,4 @@
 import { t } from "@common/i18n";
-import type { IAiService, IAnkiService, IConfigService } from "@common/types";
 import { Sidebar, type SidebarItem, SidebarPanel } from "@views/components/sidebar";
 import { FolderArchive, Info, Sparkles, Star } from "lucide-preact";
 import { useEffect, useRef, useState } from "preact/hooks";
@@ -35,18 +34,10 @@ const settingsItems: readonly SidebarItem[] = [
 ];
 
 interface OptionsPageProps {
-  configService: IConfigService;
-  ankiService: IAnkiService;
-  aiService: IAiService;
   onOpenLink?: (url: string) => void;
 }
 
-export function OptionsPage({
-  configService,
-  ankiService,
-  aiService,
-  onOpenLink,
-}: OptionsPageProps) {
+export function OptionsPage({ onOpenLink }: OptionsPageProps) {
   const [selectedId, setSelectedId] = useState("ai");
   const [dirty, setDirty] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -83,19 +74,11 @@ export function OptionsPage({
       >
         <SidebarPanel key={selectedId} itemId={selectedId} class="px-4 py-6 sm:px-6">
           {selectedId === "ai" ? (
-            <AiSettings
-              configService={configService.ai}
-              aiService={aiService}
-              onDirtyChange={setDirty}
-            />
+            <AiSettings onDirtyChange={setDirty} />
           ) : selectedId === "anki" ? (
-            <AnkiSettings
-              configService={configService.anki}
-              ankiService={ankiService}
-              onDirtyChange={setDirty}
-            />
+            <AnkiSettings onDirtyChange={setDirty} />
           ) : selectedId === "backup" ? (
-            <BackupSettings configService={configService} onDirtyChange={setDirty} />
+            <BackupSettings onDirtyChange={setDirty} />
           ) : (
             <AboutSettings onOpenLink={onOpenLink} />
           )}

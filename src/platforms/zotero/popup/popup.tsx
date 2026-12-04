@@ -1,5 +1,6 @@
 import { extractContext } from "@common/context";
 import { LookupPanel } from "@views/lookup";
+import { ServicesProvider } from "@views/services";
 import { createAppServices } from "../app";
 import { mountRoot } from "../mount";
 import popupStyle from "./popup.css?inline";
@@ -33,13 +34,9 @@ const handler = (event: _ZoteroTypes.Reader.EventParams<"renderTextSelectionPopu
   root.className = "flex min-h-0 flex-1 flex-col";
   const dispose = mountRoot(
     root,
-    <LookupPanel
-      tasks={services.dictionary.lookup(request)}
-      request={request}
-      ankiService={services.anki}
-      aiService={services.ai}
-      audioService={services.audio}
-    />,
+    <ServicesProvider services={services}>
+      <LookupPanel tasks={services.dictionary.lookup(request)} request={request} />
+    </ServicesProvider>,
     () => mountedPopups.delete(dispose),
   );
   container.append(root);
