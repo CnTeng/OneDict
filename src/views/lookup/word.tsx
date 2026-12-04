@@ -56,11 +56,11 @@ export function WordLookup({
       onContextChange={onContextChange}
     >
       <div>
-        <WordMetadata metadata={entry.metadata} className="mb-2.5" />
+        <WordMetadata metadata={entry.metadata} class="mb-2.5" />
         <WordPronunciations
           pronunciations={entry.pronunciations}
           audioService={audio}
-          className="mb-2.5 gap-3.5"
+          class="mb-2.5 gap-3.5"
         />
         {entry.definitions.length > 0 && (
           <div class="divide-border flex flex-col divide-y">

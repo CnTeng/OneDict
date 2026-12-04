@@ -5,10 +5,10 @@ import { MarkdownContent } from "../markdown";
 interface ContextProps {
   context?: string;
   text?: string;
-  className?: string;
+  class?: string;
 }
 
-export function Context({ context, text, className }: ContextProps) {
+export function Context({ context, text, class: className }: ContextProps) {
   const value = context?.trim();
   if (!value || (text !== undefined && [text.trim(), `**${text.trim()}**`].includes(value)))
     return null;

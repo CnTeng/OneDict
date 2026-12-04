@@ -7,10 +7,10 @@ const FREQUENCY_STAR_COUNT = 5;
 
 interface WordMetadataProps {
   metadata: Metadata;
-  className?: string;
+  class?: string;
 }
 
-export function WordMetadata({ metadata, className }: WordMetadataProps) {
+export function WordMetadata({ metadata, class: className }: WordMetadataProps) {
   const tags = metadata.tags ?? [];
   const frequency = metadata.frequency ?? 0;
   if (tags.length === 0 && frequency === 0) return null;

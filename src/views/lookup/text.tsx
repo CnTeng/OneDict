@@ -200,7 +200,7 @@ export function TextLookup({
               />
             </div>
           ) : content.trim() ? (
-            <TextExplanation explanation={content} className="wrap-break-text min-w-0" />
+            <TextExplanation explanation={content} class="wrap-break-text min-w-0" />
           ) : (
             <div class="text-foreground wrap-break-text min-w-0 text-[0.95rem] leading-relaxed whitespace-pre-wrap">
               <span class="text-muted-foreground">{t("ai.emptyExplanation")}</span>

@@ -24,7 +24,7 @@ export function LookupLayout({
     >
       <div class="min-h-0 flex-1 scrollbar-gutter-stable overflow-y-auto px-4 py-3">{children}</div>
       <div class="border-border/80 bg-muted/80 shrink-0 border-t">
-        <ContextEditor value={context} onChanged={onContextChange} className="h-[20%] min-h-24" />
+        <ContextEditor value={context} onChanged={onContextChange} class="h-[20%] min-h-24" />
       </div>
     </section>
   );

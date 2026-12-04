@@ -12,7 +12,7 @@ interface WordDefinitionProps extends Omit<
   actions?: ComponentChildren;
   toggleTranslation?: boolean;
   defaultTranslationVisible?: boolean;
-  className?: string;
+  class?: string;
 }
 
 export function WordDefinition({
@@ -21,7 +21,7 @@ export function WordDefinition({
   actions,
   toggleTranslation = false,
   defaultTranslationVisible = true,
-  className,
+  class: className,
   onClick,
   ...props
 }: WordDefinitionProps) {
@@ -101,14 +101,14 @@ interface WordDefinitionsProps {
   definitions: Definition[];
   toggleTranslation?: boolean;
   defaultTranslationVisible?: boolean;
-  className?: string;
+  class?: string;
 }
 
 export function WordDefinitions({
   definitions,
   toggleTranslation,
   defaultTranslationVisible,
-  className,
+  class: className,
 }: WordDefinitionsProps) {
   if (!definitions.length) return null;
 

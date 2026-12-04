@@ -6,13 +6,13 @@ import { IconButton } from "../button";
 
 interface WordPronunciationsProps {
   pronunciations: Pronunciation[];
-  className?: string;
+  class?: string;
   audioService?: IAudioService;
 }
 
 export function WordPronunciations({
   pronunciations,
-  className,
+  class: className,
   audioService,
 }: WordPronunciationsProps) {
   if (pronunciations.length === 0) return null;

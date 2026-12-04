@@ -6,8 +6,8 @@ import { CardLayout } from "./card-layout";
 export function TextCardFront({ text, context }: Pick<TextEntry, "text"> & { context?: string }) {
   return (
     <CardLayout side="front">
-      <TextHeader text={text} source="AI" className="mb-4 justify-center" />
-      <Context text={text} context={context} className="mt-3.5" />
+      <TextHeader text={text} source="AI" class="mb-4 justify-center" />
+      <Context text={text} context={context} class="mt-3.5" />
     </CardLayout>
   );
 }
@@ -15,7 +15,7 @@ export function TextCardFront({ text, context }: Pick<TextEntry, "text"> & { con
 export function TextCardBack({ explanation }: Pick<TextEntry, "explanation">) {
   return (
     <CardLayout side="back">
-      <TextExplanation explanation={explanation} className="pt-1.5 pb-1.5 wrap-break-word" />
+      <TextExplanation explanation={explanation} class="pt-1.5 pb-1.5 wrap-break-word" />
     </CardLayout>
   );
 }

@@ -20,15 +20,15 @@ export function WordCardFront({ entry, context, audioService }: WordCardFrontPro
       <WordHeader
         word={entry.word}
         source={entry.metadata.providerName}
-        className="mb-4 justify-center"
+        class="mb-4 justify-center"
       />
-      <WordMetadata metadata={entry.metadata} className="mb-4 justify-center" />
+      <WordMetadata metadata={entry.metadata} class="mb-4 justify-center" />
       <WordPronunciations
         pronunciations={entry.pronunciations}
         audioService={audioService}
-        className="text-foreground/60 justify-center gap-6 text-[1rem]"
+        class="text-foreground/60 justify-center gap-6 text-[1rem]"
       />
-      <Context context={context} className="mt-3.5" />
+      <Context context={context} class="mt-3.5" />
     </CardLayout>
   );
 }
