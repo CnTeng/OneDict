@@ -1,11 +1,9 @@
-import { i18n } from "@common/i18n";
 import type { LookupRequest, WordLookupTask } from "@common/types";
 import { SearchBar } from "@views/components/search-bar";
 import { LookupPanel } from "@views/lookup";
-import { ServicesProvider, useServices } from "@views/services";
-import { render } from "preact";
+import { useServices } from "@views/services";
 import { useState } from "preact/hooks";
-import { createAppServices } from "../app";
+import { mountPage } from "../mount";
 
 function PopupApp() {
   const { dictionary } = useServices();
@@ -35,29 +33,4 @@ function PopupApp() {
   );
 }
 
-function init() {
-  void i18n.changeLanguage(chrome.i18n.getUILanguage());
-  document.documentElement.lang = i18n.resolvedLanguage ?? "en";
-  const app = document.createElement("div");
-  render(
-    <ServicesProvider services={createAppServices()}>
-      <PopupApp />
-    </ServicesProvider>,
-    app,
-  );
-  document.body.append(app);
-  window.addEventListener(
-    "pagehide",
-    () => {
-      render(null, app);
-      app.remove();
-    },
-    { once: true },
-  );
-}
-
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", init, { once: true });
-} else {
-  init();
-}
+mountPage(<PopupApp />);
