@@ -1,4 +1,4 @@
-import type { IConfigStore, IStorageAdapter } from "@common/types";
+import type { IConfigStore, IStorageAdapter } from "@common/services";
 import type * as z from "zod";
 
 export class ConfigStore<T extends Record<string, unknown>> implements IConfigStore<T> {

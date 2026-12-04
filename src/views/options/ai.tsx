@@ -1,5 +1,5 @@
+import { aiConfigSchema } from "@common/config";
 import { t } from "@common/i18n";
-import { aiConfigSchema } from "@common/types/config";
 import { useServices } from "@views/services";
 import { Input } from "@views/ui/input";
 import { Select } from "@views/ui/select";

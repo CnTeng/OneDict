@@ -1,5 +1,5 @@
 import iconUrl from "@assets/providers/bing.png?inline";
-import type { Definition, Example, Pronunciation, WordEntry } from "@common/types";
+import type { Definition, Example, Pronunciation, WordEntry } from "@common/lookup";
 import { DictionaryProvider } from "../provider";
 
 const BING_ORIGIN = "https://cn.bing.com";

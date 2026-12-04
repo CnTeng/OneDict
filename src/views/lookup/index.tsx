@@ -1,5 +1,5 @@
 import { t } from "@common/i18n";
-import type { LookupRequest } from "@common/types";
+import type { LookupRequest } from "@common/lookup";
 import { useServices } from "@views/services";
 import { Editor } from "@views/ui/editor";
 import { Sidebar, SidebarPanel } from "@views/ui/sidebar";

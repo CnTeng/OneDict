@@ -1,5 +1,5 @@
 import iconUrl from "@assets/providers/zdic.png?inline";
-import type { Definition, Example, Pronunciation, WordEntry } from "@common/types";
+import type { Definition, Example, Pronunciation, WordEntry } from "@common/lookup";
 import { DictionaryProvider } from "../provider";
 
 export class ZdicDictionary extends DictionaryProvider {

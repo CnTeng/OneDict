@@ -1,4 +1,4 @@
-import type { LookupRequest } from "@common/types";
+import type { LookupRequest } from "@common/lookup";
 import { LookupPanel } from "@views/lookup";
 import { useState } from "preact/hooks";
 import { mountPage } from "../mount";

@@ -1,12 +1,7 @@
 import { errorMessage } from "@common/error";
 import { t } from "@common/i18n";
-import type {
-  IAppServices,
-  LookupRequest,
-  WordEntry,
-  WordLookupResult,
-  WordLookupSource,
-} from "@common/types";
+import type { LookupRequest, WordEntry, WordLookupResult, WordLookupSource } from "@common/lookup";
+import type { IAppServices } from "@common/services";
 import { batch, computed, signal } from "@preact/signals";
 import type { SidebarItem, SidebarItemState } from "@views/ui/sidebar";
 import { Sparkles } from "lucide-preact";

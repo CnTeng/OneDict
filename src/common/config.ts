@@ -1,5 +1,5 @@
 import * as z from "zod";
-import { t } from "../i18n";
+import { t } from "./i18n";
 
 export const ankiConfigSchema = z
   .object({
@@ -13,13 +13,13 @@ export type AnkiConfig = z.output<typeof ankiConfigSchema>;
 export const aiConfigSchema = z
   .object({
     baseUrl: z
-      .url({ protocol: /^https?$/, abort: true, error: t("errors.apiUrl") })
+      .url({ protocol: /^https?$/, abort: true, error: () => t("errors.apiUrl") })
       .refine(
         (value) => {
           const url = new URL(value);
           return !url.username && !url.password && !url.search && !url.hash;
         },
-        { error: t("errors.apiUrl") },
+        { error: () => t("errors.apiUrl") },
       )
       .default("https://api.openai.com/v1"),
     model: z.string().trim().default(""),

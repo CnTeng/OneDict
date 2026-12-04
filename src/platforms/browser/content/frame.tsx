@@ -1,5 +1,4 @@
-import type { LookupRequest } from "@common/types";
-import { lookupRequestSchema } from "@common/types/lookup";
+import { type LookupRequest, lookupRequestSchema } from "@common/lookup";
 import { LookupPanel } from "@views/lookup";
 import { useLayoutEffect, useState } from "preact/hooks";
 import * as z from "zod";

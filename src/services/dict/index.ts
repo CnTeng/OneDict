@@ -1,10 +1,6 @@
 import { resolveSupportedLanguages } from "@common/language";
-import type {
-  IDictionaryService,
-  LookupRequest,
-  WordLookupResult,
-  WordLookupTask,
-} from "@common/types";
+import type { LookupRequest, WordLookupResult, WordLookupTask } from "@common/lookup";
+import type { IDictionaryService } from "@common/services";
 import { dictionaryProviders } from "./providers";
 
 export class DictionaryService implements IDictionaryService {

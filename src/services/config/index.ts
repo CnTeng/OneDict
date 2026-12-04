@@ -1,6 +1,13 @@
+import {
+  type ConfigBackup,
+  type WebdavConfig,
+  aiConfigSchema,
+  ankiConfigSchema,
+  configBackupSchema,
+  webdavConfigSchema,
+} from "@common/config";
 import { t } from "@common/i18n";
 import type {
-  ConfigBackup,
   ConfigBackupTarget,
   IAiConfigService,
   IAnkiConfigService,
@@ -8,14 +15,7 @@ import type {
   IFileService,
   IStorageAdapter,
   IWebdavConfigService,
-  WebdavConfig,
-} from "@common/types";
-import {
-  aiConfigSchema,
-  ankiConfigSchema,
-  configBackupSchema,
-  webdavConfigSchema,
-} from "@common/types/config";
+} from "@common/services";
 import { ConfigStore } from "./store";
 import { WebdavBackup } from "./webdav";
 

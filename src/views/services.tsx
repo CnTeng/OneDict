@@ -1,4 +1,4 @@
-import type { IAppServices } from "@common/types";
+import type { IAppServices } from "@common/services";
 import { type ComponentChildren, createContext } from "preact";
 import { useContext } from "preact/hooks";
 

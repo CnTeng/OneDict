@@ -1,4 +1,4 @@
-import { extractContext } from "@common/context";
+import { extractContext } from "@common/selection";
 import { LookupPanel } from "@views/lookup";
 import { ServicesProvider } from "@views/services";
 import { createAppServices } from "../app";

@@ -1,4 +1,5 @@
-import type { IAudioService, WordEntry } from "@common/types";
+import type { WordEntry } from "@common/lookup";
+import type { IAudioService } from "@common/services";
 import { Context } from "@views/card/context";
 import { WordDefinitions } from "@views/card/definition";
 import { CardHeader } from "@views/card/header";

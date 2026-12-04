@@ -1,6 +1,6 @@
-import { extractContext } from "@common/context";
 import { t } from "@common/i18n";
-import type { LookupRequest } from "@common/types";
+import type { LookupRequest } from "@common/lookup";
+import { extractContext } from "@common/selection";
 import { autoUpdate, computePosition, flip, inline, offset, shift } from "@floating-ui/dom";
 import { useSignal, useSignalEffect } from "@preact/signals";
 import { Search } from "lucide-preact";

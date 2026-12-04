@@ -1,4 +1,5 @@
-import type { IDictionaryProvider, WordEntry } from "@common/types";
+import type { WordEntry } from "@common/lookup";
+import type { IDictionaryProvider } from "@common/services";
 import ky, { type Options, type StandardSchemaV1 } from "ky";
 
 export abstract class DictionaryProvider implements IDictionaryProvider {

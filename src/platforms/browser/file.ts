@@ -1,5 +1,5 @@
 import { t } from "@common/i18n";
-import type { IFileService } from "@common/types";
+import type { IFileService } from "@common/services";
 
 export class BrowserFileService implements IFileService {
   constructor(private readonly getDocument: () => Document = () => document) {}

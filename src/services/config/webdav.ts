@@ -1,6 +1,5 @@
+import { type WebdavConfig, webdavConfigSchema } from "@common/config";
 import { t } from "@common/i18n";
-import type { WebdavConfig } from "@common/types";
-import { webdavConfigSchema } from "@common/types/config";
 import type { WebDAVClient } from "webdav/web";
 
 export class WebdavBackup {

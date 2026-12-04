@@ -1,6 +1,6 @@
 import { getSentenceBoundaries } from "sentencex-ts";
 import { detectLanguage } from "./language";
-import type { Context } from "./types/context";
+import type { Context } from "./lookup";
 
 const blockSelector =
   "p, pre, div, li, blockquote, h1, h2, h3, h4, h5, h6, section, article, main, header, footer";

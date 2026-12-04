@@ -1,5 +1,5 @@
+import type { AnkiCardAssets, AnkiModel, AnkiModelTemplate } from "@common/anki";
 import { t } from "@common/i18n";
-import type { AnkiCardAssets, AnkiModel, AnkiModelTemplate } from "@common/types";
 import * as z from "zod";
 import { ANKI_MODEL_NAME, createTextModel, createWordModel } from "./builtin";
 import type { AnkiRequest } from "./request";

@@ -1,6 +1,6 @@
 import { errorMessage } from "@common/error";
 import { t } from "@common/i18n";
-import type { IConfigStore } from "@common/types";
+import type { IConfigStore } from "@common/services";
 import { batch, computed, signal, useSignalEffect } from "@preact/signals";
 import { useEffect, useMemo } from "preact/hooks";
 import type * as z from "zod";
