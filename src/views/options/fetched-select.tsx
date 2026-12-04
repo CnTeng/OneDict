@@ -1,6 +1,6 @@
 import { t } from "@common/i18n";
-import { Button } from "@views/components/button";
-import { Select } from "@views/components/select";
+import { Button } from "@views/ui/button";
+import { Select } from "@views/ui/select";
 import { RefreshCw } from "lucide-preact";
 
 interface FetchedSelectProps {

@@ -1,8 +1,7 @@
 import { t } from "@common/i18n";
 import { ExternalLink } from "lucide-preact";
 import pkg from "../../../package.json" with { type: "json" };
-import { SettingsLayout } from "./page";
-import { SettingsRow } from "./row";
+import { SettingsLayout, SettingsRow } from "./form";
 
 const projectUrl = "https://github.com/cnteng/onedict";
 

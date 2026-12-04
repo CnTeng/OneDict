@@ -1,13 +1,12 @@
 import { t } from "@common/i18n";
 import { aiConfigSchema } from "@common/types/config";
-import { Input } from "@views/components/input";
-import { Select } from "@views/components/select";
 import { useServices } from "@views/services";
+import { Input } from "@views/ui/input";
+import { Select } from "@views/ui/select";
 import { useEffect, useState } from "preact/hooks";
 import { FetchedSelect } from "./fetched-select";
-import { SettingsPage } from "./page";
-import { SettingsRow } from "./row";
-import { useSettingsDraft } from "./use-draft";
+import { SettingsPage, SettingsRow } from "./form";
+import { useSettingsStore } from "./store";
 
 const explanationLanguages = [
   { value: "Chinese", label: "中文" },
@@ -21,29 +20,32 @@ const explanationLanguages = [
 
 export function AiSettings({ onDirtyChange }: { onDirtyChange?: (dirty: boolean) => void }) {
   const { config: configService, ai: aiService } = useServices();
-  const draft = useSettingsDraft(configService.ai, aiConfigSchema, onDirtyChange);
-  const { config, busy, change, cancel, runAction } = draft;
+  const store = useSettingsStore(configService.ai, aiConfigSchema, onDirtyChange);
+  const config = store.config.value;
+  const busy = store.busy.value;
   const [models, setModels] = useState<string[]>([]);
+
   useEffect(() => {
-    cancel("fetch");
+    store.cancel("fetch");
     setModels([]);
-  }, [config.baseUrl, config.apiKey, aiService, cancel]);
+  }, [config.baseUrl, config.apiKey, aiService, store]);
 
   const fetchModels = () =>
-    runAction("fetch", (signal) => aiService.listModels(aiConfigSchema.parse(config), signal), {
-      pending: t("ai.fetching"),
-      success: (models) =>
-        t("ai.modelsAvailable", {
-          count: models.length,
-        }),
-      onSuccess: setModels,
-    });
+    store.runAction(
+      "fetch",
+      (signal) => aiService.listModels(aiConfigSchema.parse(config), signal),
+      {
+        pending: t("ai.fetching"),
+        success: (list) => t("ai.modelsAvailable", { count: list.length }),
+        onSuccess: setModels,
+      },
+    );
 
   return (
     <SettingsPage
       title="AI"
       description={t("ai.description")}
-      draft={draft}
+      store={store}
       onTest={(next, signal) => aiService.testConnection(next, signal)}
       allowEditingWhileFetching
     >
@@ -55,8 +57,8 @@ export function AiSettings({ onDirtyChange }: { onDirtyChange?: (dirty: boolean)
           required
           value={config.baseUrl}
           onInput={(event) => {
-            cancel("fetch");
-            change({ baseUrl: event.currentTarget.value });
+            store.cancel("fetch");
+            store.change({ baseUrl: event.currentTarget.value });
           }}
         />
       </SettingsRow>
@@ -69,8 +71,8 @@ export function AiSettings({ onDirtyChange }: { onDirtyChange?: (dirty: boolean)
           autocomplete="off"
           spellcheck={false}
           onInput={(event) => {
-            cancel("fetch");
-            change({ apiKey: event.currentTarget.value });
+            store.cancel("fetch");
+            store.change({ apiKey: event.currentTarget.value });
           }}
         />
       </SettingsRow>
@@ -82,7 +84,7 @@ export function AiSettings({ onDirtyChange }: { onDirtyChange?: (dirty: boolean)
           loading={busy === "fetch"}
           placeholder={t("ai.fetchFirst")}
           fetchLabel={t("ai.fetchModels")}
-          onChange={(model) => change({ model })}
+          onChange={(model) => store.change({ model })}
           onFetch={() => void fetchModels()}
         />
       </SettingsRow>
@@ -92,7 +94,7 @@ export function AiSettings({ onDirtyChange }: { onDirtyChange?: (dirty: boolean)
           id="ai-language"
           name="responseLanguage"
           value={config.responseLanguage}
-          onChange={(event) => change({ responseLanguage: event.currentTarget.value })}
+          onChange={(event) => store.change({ responseLanguage: event.currentTarget.value })}
         >
           {!explanationLanguages.some(({ value }) => value === config.responseLanguage) && (
             <option value={config.responseLanguage}>

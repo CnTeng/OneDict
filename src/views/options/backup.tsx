@@ -1,39 +1,37 @@
 import { t } from "@common/i18n";
 import type { ConfigBackup, ConfigBackupTarget } from "@common/types";
 import { webdavConfigSchema } from "@common/types/config";
-import { Button } from "@views/components/button";
-import { Dialog } from "@views/components/dialog";
-import { Input } from "@views/components/input";
-import { Select } from "@views/components/select";
 import { useServices } from "@views/services";
+import { Button } from "@views/ui/button";
+import { Dialog } from "@views/ui/dialog";
+import { Input } from "@views/ui/input";
+import { Select } from "@views/ui/select";
 import { FileInput, FileOutput } from "lucide-preact";
-import type { ComponentProps } from "preact";
 import { useEffect, useState } from "preact/hooks";
-import { SettingsNotice } from "./notice";
-import { SettingsPage } from "./page";
-import { SettingsRow } from "./row";
-import { useSettingsDraft } from "./use-draft";
+import { SettingsNotice, SettingsPage, SettingsRow } from "./form";
+import { type SettingsStatus, useSettingsStore } from "./store";
 
 export function BackupSettings({ onDirtyChange }: { onDirtyChange: (dirty: boolean) => void }) {
   const { config: configService } = useServices();
-  const draft = useSettingsDraft(configService.webdav, webdavConfigSchema, onDirtyChange);
-  const { config, busy, change, cancel, runAction } = draft;
+  const store = useSettingsStore(configService.webdav, webdavConfigSchema, onDirtyChange);
+  const config = store.config.value;
+  const busy = store.busy.value;
   const [destination, setDestination] = useState("local");
   const [settings, setSettings] = useState<ConfigBackup>();
 
   useEffect(() => {
     if (destination !== "webdav") return;
-    cancel("test");
-    cancel("import");
-    cancel("export");
+    store.cancel("test");
+    store.cancel("import");
+    store.cancel("export");
     setSettings(undefined);
-  }, [destination, config.url, config.username, config.password, cancel]);
+  }, [destination, config.url, config.username, config.password, store]);
 
   const target: ConfigBackupTarget =
     destination === "local" ? { type: "local" } : { type: "webdav", config };
 
   const readBackup = () =>
-    runAction("import", (signal) => configService.readBackup(target, signal), {
+    store.runAction("import", (signal) => configService.readBackup(target, signal), {
       pending: t(destination === "local" ? "config.reading" : "webdav.reading"),
       success: t("config.ready"),
       onSuccess: setSettings,
@@ -44,7 +42,7 @@ export function BackupSettings({ onDirtyChange }: { onDirtyChange: (dirty: boole
       <SettingsPage
         title={t("config.title")}
         description={t("config.description")}
-        draft={draft}
+        store={store}
         showConfigActions={destination === "webdav"}
         onTest={(next, signal) => configService.testWebdav(next, signal)}
         footerActions={
@@ -53,10 +51,14 @@ export function BackupSettings({ onDirtyChange }: { onDirtyChange: (dirty: boole
               disabled={Boolean(busy) || (destination === "webdav" && !config.url)}
               loading={busy === "export"}
               onClick={() =>
-                void runAction("export", (signal) => configService.writeBackup(target, signal), {
-                  pending: t(destination === "local" ? "config.exporting" : "webdav.exporting"),
-                  success: t(destination === "local" ? "config.exported" : "webdav.exported"),
-                })
+                void store.runAction(
+                  "export",
+                  (signal) => configService.writeBackup(target, signal),
+                  {
+                    pending: t(destination === "local" ? "config.exporting" : "webdav.exporting"),
+                    success: t(destination === "local" ? "config.exported" : "webdav.exported"),
+                  },
+                )
               }
             >
               <FileOutput class="size-4" />
@@ -83,7 +85,7 @@ export function BackupSettings({ onDirtyChange }: { onDirtyChange: (dirty: boole
             name="destination"
             value={destination}
             onChange={(event) => {
-              draft.clearStatus();
+              store.clearStatus();
               setDestination(event.currentTarget.value);
             }}
           >
@@ -104,7 +106,7 @@ export function BackupSettings({ onDirtyChange }: { onDirtyChange: (dirty: boole
                 type="url"
                 value={config.url}
                 placeholder="https://example.com/dav/"
-                onInput={(event) => change({ url: event.currentTarget.value })}
+                onInput={(event) => store.change({ url: event.currentTarget.value })}
               />
             </SettingsRow>
             <SettingsRow label={t("webdav.username")} htmlFor="webdav-username">
@@ -113,7 +115,7 @@ export function BackupSettings({ onDirtyChange }: { onDirtyChange: (dirty: boole
                 name="username"
                 value={config.username}
                 autoComplete="off"
-                onInput={(event) => change({ username: event.currentTarget.value })}
+                onInput={(event) => store.change({ username: event.currentTarget.value })}
               />
             </SettingsRow>
             <SettingsRow label={t("webdav.password")} htmlFor="webdav-password">
@@ -123,7 +125,7 @@ export function BackupSettings({ onDirtyChange }: { onDirtyChange: (dirty: boole
                 type="password"
                 value={config.password}
                 autoComplete="off"
-                onInput={(event) => change({ password: event.currentTarget.value })}
+                onInput={(event) => store.change({ password: event.currentTarget.value })}
               />
             </SettingsRow>
           </>
@@ -134,10 +136,10 @@ export function BackupSettings({ onDirtyChange }: { onDirtyChange: (dirty: boole
         <ConfigImportDialog
           settings={settings}
           busy={Boolean(busy)}
-          status={draft.status?.level === "error" ? draft.status : undefined}
+          status={store.status.value?.level === "error" ? store.status.value : undefined}
           onClose={() => setSettings(undefined)}
           onImport={() =>
-            runAction("import", () => configService.restoreBackup(settings), {
+            store.runAction("import", () => configService.restoreBackup(settings), {
               pending: t("config.restoring"),
               success: t("config.restored"),
               onSuccess: () => setSettings(undefined),
@@ -152,7 +154,7 @@ export function BackupSettings({ onDirtyChange }: { onDirtyChange: (dirty: boole
 interface ConfigImportDialogProps {
   settings: ConfigBackup;
   busy: boolean;
-  status?: ComponentProps<typeof SettingsNotice>["status"];
+  status?: SettingsStatus;
   onClose: () => void;
   onImport: () => Promise<void>;
 }

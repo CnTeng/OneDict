@@ -1,33 +1,34 @@
 import { t } from "@common/i18n";
 import { ankiConfigSchema } from "@common/types/config";
-import { Button } from "@views/components/button";
-import { Input } from "@views/components/input";
 import { useServices } from "@views/services";
+import { Button } from "@views/ui/button";
+import { Input } from "@views/ui/input";
 import { useEffect, useState } from "preact/hooks";
 import { FetchedSelect } from "./fetched-select";
-import { SettingsPage } from "./page";
-import { SettingsRow } from "./row";
-import { useSettingsDraft } from "./use-draft";
+import { SettingsPage, SettingsRow } from "./form";
+import { useSettingsStore } from "./store";
 
 export function AnkiSettings({ onDirtyChange }: { onDirtyChange?: (dirty: boolean) => void }) {
   const { config: configService, anki: ankiService } = useServices();
-  const draft = useSettingsDraft(configService.anki, ankiConfigSchema, onDirtyChange);
-  const { config, busy, change, cancel, runAction } = draft;
+  const store = useSettingsStore(configService.anki, ankiConfigSchema, onDirtyChange);
+  const config = store.config.value;
+  const busy = store.busy.value;
   const [deckOptions, setDeckOptions] = useState<string[]>([]);
+
   useEffect(() => {
-    cancel("fetch");
+    store.cancel("fetch");
     setDeckOptions([]);
-  }, [config.connectUrl, ankiService, cancel]);
+  }, [config.connectUrl, ankiService, store]);
 
   const refreshDecks = () =>
-    runAction("fetch", (signal) => ankiService.getDecks(config, signal), {
+    store.runAction("fetch", (signal) => ankiService.getDecks(config, signal), {
       pending: t("anki.connecting"),
       success: t("anki.connected"),
       onSuccess: setDeckOptions,
     });
 
   const syncTemplate = () =>
-    runAction("template", (signal) => ankiService.syncTemplate(config, signal), {
+    store.runAction("template", (signal) => ankiService.syncTemplate(config, signal), {
       pending: t("anki.updatingTemplates"),
       success: t("anki.templatesUpdated"),
     });
@@ -36,7 +37,7 @@ export function AnkiSettings({ onDirtyChange }: { onDirtyChange?: (dirty: boolea
     <SettingsPage
       title="Anki"
       description={t("anki.description")}
-      draft={draft}
+      store={store}
       onTest={async (next, signal) => {
         const decks = await ankiService.getDecks(next, signal);
         if (!signal.aborted) setDeckOptions(decks);
@@ -61,7 +62,7 @@ export function AnkiSettings({ onDirtyChange }: { onDirtyChange?: (dirty: boolea
           required
           value={config.connectUrl}
           placeholder={ankiConfigSchema.parse(undefined).connectUrl}
-          onInput={(event) => change({ connectUrl: event.currentTarget.value })}
+          onInput={(event) => store.change({ connectUrl: event.currentTarget.value })}
         />
       </SettingsRow>
       <SettingsRow label={t("anki.deck")} htmlFor="anki-deck" description={t("anki.deckHint")}>
@@ -73,7 +74,7 @@ export function AnkiSettings({ onDirtyChange }: { onDirtyChange?: (dirty: boolea
           placeholder={t("anki.fetchFirst")}
           fetchLabel={t("anki.fetchDecks")}
           emptyLabel={t("anki.noDeck")}
-          onChange={(deck) => change({ deck })}
+          onChange={(deck) => store.change({ deck })}
           onFetch={() => void refreshDecks()}
         />
       </SettingsRow>
