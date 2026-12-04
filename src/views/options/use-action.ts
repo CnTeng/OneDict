@@ -1,6 +1,6 @@
 import { errorMessage } from "@common/error";
-import { useCallback, useLayoutEffect, useRef, useState } from "preact/hooks";
-import { useSettingsStatus } from "./notice";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
+import type { SettingsStatus } from "./notice";
 
 export type SettingsAction = "save" | "test" | "fetch" | "template" | "import" | "export";
 
@@ -12,10 +12,22 @@ interface ActionMessages<T> {
 
 export function useSettingsAction() {
   const [busy, setBusy] = useState<SettingsAction>();
+  const [status, setStatus] = useState<SettingsStatus>();
   const current = useRef<{ action: SettingsAction; controller: AbortController } | undefined>(
     undefined,
   );
-  const { status, showStatus, clearStatus } = useSettingsStatus();
+
+  useEffect(() => {
+    if (status?.level !== "success") return;
+    const timer = setTimeout(() => setStatus(undefined), 3000);
+    return () => clearTimeout(timer);
+  }, [status]);
+
+  const showStatus = useCallback(
+    (level: SettingsStatus["level"], message: string) => setStatus({ level, message }),
+    [],
+  );
+  const clearStatus = useCallback(() => setStatus(undefined), []);
 
   const cancel = useCallback((action?: SettingsAction) => {
     if (!current.current || (action && current.current.action !== action)) return;

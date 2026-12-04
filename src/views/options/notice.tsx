@@ -1,8 +1,7 @@
 import { cn } from "cn";
 import { CircleCheck, Info, TriangleAlert } from "lucide-preact";
-import { useCallback, useEffect, useState } from "preact/hooks";
 
-interface SettingsStatus {
+export interface SettingsStatus {
   level: "success" | "error" | "info";
   message: string;
 }
@@ -24,24 +23,6 @@ const statusIcons = {
   error: TriangleAlert,
   info: Info,
 };
-
-export function useSettingsStatus() {
-  const [status, setStatus] = useState<SettingsStatus>();
-
-  useEffect(() => {
-    if (status?.level !== "success") return;
-    const timer = setTimeout(() => setStatus(undefined), 3000);
-    return () => clearTimeout(timer);
-  }, [status]);
-
-  const showStatus = useCallback(
-    (level: SettingsStatus["level"], message: string) => setStatus({ level, message }),
-    [],
-  );
-  const clearStatus = useCallback(() => setStatus(undefined), []);
-
-  return { status, showStatus, clearStatus };
-}
 
 export function SettingsNotice({ status }: { status?: SettingsStatus }) {
   if (!status) return null;

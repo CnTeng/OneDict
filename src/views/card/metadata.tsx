@@ -1,7 +1,7 @@
 import type { Metadata } from "@common/types";
+import { Badge } from "@views/ui/badge";
 import { cn } from "cn";
 import { Star } from "lucide-preact";
-import { Badge } from "../badge";
 
 const FREQUENCY_STAR_COUNT = 5;
 

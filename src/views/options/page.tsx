@@ -1,8 +1,8 @@
 import { t } from "@common/i18n";
 import type { ComponentChildren } from "preact";
-import type { SettingsDraft } from "./draft";
 import { SettingsFooter } from "./footer";
 import { SettingsNotice } from "./notice";
+import type { SettingsDraft } from "./use-draft";
 
 interface SettingsLayoutProps {
   title: string;

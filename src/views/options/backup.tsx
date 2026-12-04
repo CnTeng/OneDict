@@ -1,15 +1,18 @@
 import { t } from "@common/i18n";
 import type { ConfigBackup, ConfigBackupTarget } from "@common/types";
 import { webdavConfigSchema } from "@common/types/config";
-import { Button, Dialog, Input, Select } from "@views/components";
+import { Button } from "@views/components/button";
+import { Dialog } from "@views/components/dialog";
+import { Input } from "@views/components/input";
+import { Select } from "@views/components/select";
 import { useServices } from "@views/services";
 import { FileInput, FileOutput } from "lucide-preact";
 import type { ComponentProps } from "preact";
 import { useEffect, useState } from "preact/hooks";
-import { useSettingsDraft } from "./draft";
 import { SettingsNotice } from "./notice";
 import { SettingsPage } from "./page";
 import { SettingsRow } from "./row";
+import { useSettingsDraft } from "./use-draft";
 
 export function BackupSettings({ onDirtyChange }: { onDirtyChange: (dirty: boolean) => void }) {
   const { config: configService } = useServices();

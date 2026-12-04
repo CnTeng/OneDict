@@ -1,8 +1,8 @@
 import { t } from "@common/i18n";
 import type { IAudioService, Pronunciation } from "@common/types";
+import { IconButton } from "@views/ui/button";
 import { cn } from "cn";
 import { Play } from "lucide-preact";
-import { IconButton } from "../button";
 
 interface WordPronunciationsProps {
   pronunciations: Pronunciation[];

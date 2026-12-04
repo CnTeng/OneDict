@@ -1,12 +1,13 @@
 import type { TextEntry } from "@common/types";
-import { Context } from "@views/components/context";
-import { TextExplanation, TextHeader } from "@views/components/text";
+import { Context } from "@views/card/context";
+import { CardHeader } from "@views/card/header";
+import { MarkdownContent } from "@views/ui/markdown";
 import { CardLayout } from "./card-layout";
 
 export function TextCardFront({ text, context }: Pick<TextEntry, "text"> & { context?: string }) {
   return (
     <CardLayout side="front">
-      <TextHeader text={text} source="AI" class="mb-4 justify-center" />
+      <CardHeader title={text} source="AI" multiline class="mb-4 justify-center" />
       <Context text={text} context={context} class="mt-3.5" />
     </CardLayout>
   );
@@ -15,7 +16,10 @@ export function TextCardFront({ text, context }: Pick<TextEntry, "text"> & { con
 export function TextCardBack({ explanation }: Pick<TextEntry, "explanation">) {
   return (
     <CardLayout side="back">
-      <TextExplanation explanation={explanation} class="pt-1.5 pb-1.5 wrap-break-word" />
+      <MarkdownContent
+        source={explanation}
+        class="text-foreground py-1.5 text-[0.95rem] leading-relaxed wrap-break-word whitespace-pre-wrap"
+      />
     </CardLayout>
   );
 }
