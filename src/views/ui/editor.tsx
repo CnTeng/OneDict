@@ -22,9 +22,7 @@ export function Editor({
   onChanged,
 }: EditorProps) {
   const textClass = cn(
-    appearance === "content"
-      ? "p-0 text-[0.95rem] leading-relaxed"
-      : "p-3 font-mono text-sm leading-6",
+    appearance === "content" ? "p-0 text-[0.95rem] leading-relaxed" : "p-3 text-sm leading-6",
   );
   const highlight = useMemo(
     () => highlightMarkdown(value.endsWith("\n") ? `${value} ` : value),

@@ -3,16 +3,27 @@ import { t } from "@common/i18n";
 import type { LookupRequest, WordEntry, WordLookupResult, WordLookupSource } from "@common/lookup";
 import type { IAppServices } from "@common/services";
 import { batch, computed, signal } from "@preact/signals";
-import type { SidebarItem, SidebarItemState } from "@views/ui/sidebar";
-import { Sparkles } from "lucide-preact";
+import { type LucideIcon, Sparkles } from "lucide-preact";
 
 export const AI_SOURCE_ID = "onedict:ai";
+
+export type SourceTabState = "pending" | "ready" | "idle" | "error";
+
+export type SourceTab = {
+  id: string;
+  label: string;
+  state: SourceTabState;
+  statusLabel: string;
+} & (
+  | { iconUrl: string; icon?: never; iconClass?: never }
+  | { icon: LucideIcon; iconUrl?: never; iconClass?: string }
+);
 
 export type WordLookupState = WordLookupSource & {
   result: { status: "loading" } | WordLookupResult;
 };
 
-const AI_STATUS_KEYS: Record<SidebarItemState, string> = {
+const AI_STATUS_KEYS: Record<SourceTabState, string> = {
   pending: "ai.generating",
   ready: "ai.ready",
   error: "ai.failed",
@@ -28,7 +39,7 @@ export function hasVisibleContent(entry: WordEntry) {
   );
 }
 
-function toSidebarItem(result: WordLookupState): SidebarItem {
+function toSourceTab(result: WordLookupState): SourceTab {
   const base = {
     id: result.providerId,
     label: result.providerName,
@@ -50,7 +61,7 @@ class AiLookupState {
   readonly error = signal<string | undefined>(undefined);
   readonly editing = signal(false);
 
-  readonly status = computed<SidebarItemState>(() =>
+  readonly status = computed<SourceTabState>(() =>
     this.phase.value === "loading"
       ? "pending"
       : this.error.value
@@ -136,19 +147,16 @@ export class LookupStore {
       this.results.value.find((item) => item.providerId === this.selectedId.value) ??
       this.results.value[0],
   );
-  readonly activeLabel = computed(() =>
-    this.isAiSelected.value ? "AI" : (this.selectedWord.value?.providerName ?? ""),
-  );
-  readonly sidebarItems = computed<SidebarItem[]>(() => [
+  readonly sourceTabs = computed<SourceTab[]>(() => [
     {
       id: AI_SOURCE_ID,
       label: "AI",
       icon: Sparkles,
-      iconClass: "fill-current text-yellow-500",
+      iconClass: this.ai.status.value === "pending" ? "fill-current animate-pulse" : "fill-current",
       state: this.ai.status.value,
       statusLabel: t(AI_STATUS_KEYS[this.ai.status.value]),
     },
-    ...this.results.value.map(toSidebarItem),
+    ...this.results.value.map(toSourceTab),
   ]);
 
   private manualSelection = false;

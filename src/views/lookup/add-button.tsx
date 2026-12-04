@@ -47,7 +47,7 @@ export function AddButton({ onAdd, disabled }: AddButtonProps) {
         data-state={state.status}
         loading={state.status === "loading"}
         disabled={blocked}
-        class="text-foreground/60 data-[state=error]:bg-destructive/18 data-[state=error]:text-destructive data-[state=success]:bg-success/18 data-[state=success]:text-success"
+        class="text-foreground/60 data-[state=error]:bg-destructive/18 data-[state=error]:text-destructive data-[state=success]:bg-success/18 data-[state=success]:text-success data-[state=success]:motion-safe:animate-pop"
         onClick={handleClick}
       >
         <Icon />

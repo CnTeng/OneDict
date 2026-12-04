@@ -3,7 +3,7 @@
 
 .onedict-popup {
   width: 400px;
-  height: 400px;
+  height: 420px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -13,6 +13,10 @@
 
   font-size: 14px;
   line-height: 1.5;
+}
+
+.onedict-popup .glass-subtle {
+  background-color: var(--color-surface-low) !important;
 }
 
 .onedict-popup.label-popup {

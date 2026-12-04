@@ -16,29 +16,28 @@ export function WordMetadata({ metadata, class: className }: WordMetadataProps) 
   if (tags.length === 0 && frequency === 0) return null;
 
   return (
-    <div class={cn("flex items-center gap-3", className)}>
+    <div class={cn("flex flex-wrap items-center gap-x-1.5 gap-y-1", className)}>
       {frequency > 0 && (
-        <div class="flex items-center gap-0.5">
+        <div class="flex shrink-0 items-center gap-0.5">
           {Array.from({ length: FREQUENCY_STAR_COUNT }, (_, index) => (
             <Star
               key={index}
               class={cn(
-                "h-4 w-4",
-                index < frequency ? "text-warning fill-current" : "text-muted-foreground",
+                "size-3",
+                index < frequency ? "text-warning fill-current" : "text-muted-foreground/30",
               )}
             />
           ))}
         </div>
       )}
-      {tags.length > 0 && (
-        <div class="flex flex-wrap gap-1">
-          {tags.map((tag, index) => (
-            <Badge key={`${tag}-${index}`} variant="secondary" class="gap-1 text-[11px]">
-              {tag}
-            </Badge>
-          ))}
-        </div>
-      )}
+      {tags.map((tag, index) => (
+        <Badge
+          key={`${tag}-${index}`}
+          class="shrink-0 rounded-md px-1.5 py-0.5 text-[11px] leading-tight font-normal"
+        >
+          {tag}
+        </Badge>
+      ))}
     </div>
   );
 }

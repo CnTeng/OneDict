@@ -14,9 +14,9 @@ export function SearchBar({ onSearch, onOpenSettings }: SearchBarProps) {
   useEffect(() => localInputRef.current?.focus(), []);
 
   return (
-    <div class="border-border bg-background w-full border-b px-3 py-2">
+    <div class="w-full px-3 py-2">
       <form
-        class="border-border bg-muted focus-within:border-ring focus-within:ring-ring/20 grid w-full grid-cols-[32px_minmax(0,1fr)_32px] items-center rounded-full border shadow-sm transition-all focus-within:ring-2"
+        class="bg-secondary hover:bg-surface-high focus-within:bg-background focus-within:ring-primary/30 flex h-10 w-full items-center gap-1 rounded-full px-1.5 transition-[background-color,box-shadow] focus-within:shadow-sm focus-within:ring-2"
         onSubmit={(event) => {
           event.preventDefault();
           const text = localInputRef.current?.value.trim();
@@ -24,7 +24,7 @@ export function SearchBar({ onSearch, onOpenSettings }: SearchBarProps) {
           onSearch(text);
         }}
       >
-        <span class="text-muted-foreground flex items-center justify-center">
+        <span class="text-muted-foreground flex shrink-0 items-center justify-center pr-1 pl-2">
           <Search size={16} />
         </span>
         <Input
@@ -33,12 +33,12 @@ export function SearchBar({ onSearch, onOpenSettings }: SearchBarProps) {
           required
           placeholder={t("search.placeholder")}
           autocomplete="off"
-          class="px-2 py-1.5"
+          class="min-w-0 flex-1 py-1.5"
         />
         <IconButton
           type="button"
           label={t("settings.title")}
-          class="hover:bg-background/70 rounded-full"
+          class="hover:bg-foreground/8 shrink-0 rounded-full"
           onClick={onOpenSettings}
         >
           <Settings size={16} />

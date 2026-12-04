@@ -6,15 +6,9 @@ import type { ComponentChildren } from "preact";
 import type { SettingsStatus, SettingsStore } from "./store";
 
 const statusClasses: Record<SettingsStatus["level"], string> = {
-  success: cn(
-    "bg-success/12 text-success border-[color-mix(in_srgb,var(--color-success)_45%,var(--color-border))]",
-  ),
-  error: cn(
-    "bg-destructive/12 text-destructive border-[color-mix(in_srgb,var(--color-destructive)_45%,var(--color-border))]",
-  ),
-  info: cn(
-    "bg-info/12 text-info border-[color-mix(in_srgb,var(--color-info)_45%,var(--color-border))]",
-  ),
+  success: cn("border-success/35 bg-success/12 text-success"),
+  error: cn("border-destructive/35 bg-destructive/12 text-destructive"),
+  info: cn("border-info/35 bg-info/12 text-info"),
 };
 
 const statusIcons = {
@@ -30,7 +24,7 @@ export function SettingsNotice({ status }: { status?: SettingsStatus }) {
     <div
       role={status.level === "error" ? "alert" : "status"}
       class={cn(
-        "flex items-start gap-2 rounded-md border px-3 py-2 text-sm",
+        "flex items-start gap-2 rounded-2xl border px-3.5 py-2.5 text-sm",
         statusClasses[status.level],
       )}
     >
@@ -52,12 +46,12 @@ export function SettingsRow({
   children: ComponentChildren;
 }) {
   return (
-    <div class="grid gap-3 p-4 sm:grid-cols-[minmax(0,1fr)_minmax(220px,320px)] sm:items-center">
+    <div class="grid gap-3 p-4 sm:grid-cols-[minmax(0,1fr)_minmax(200px,280px)] sm:items-center">
       <div class="min-w-0 space-y-1">
         <label class="text-foreground text-sm font-medium" for={htmlFor}>
           {label}
         </label>
-        {description && <p class="text-muted-foreground text-sm">{description}</p>}
+        {description && <p class="text-muted-foreground text-xs leading-relaxed">{description}</p>}
       </div>
       <div class="min-w-0">{children}</div>
     </div>
@@ -139,7 +133,7 @@ export function SettingsPage<T extends Record<string, unknown>>({
         >
           <fieldset
             disabled={Boolean(busy) && !(allowEditingWhileFetching && busy === "fetch")}
-            class="divide-border border-border divide-y rounded-md border"
+            class="divide-border bg-secondary divide-y rounded-2xl border-0"
           >
             <legend class="sr-only">{title}</legend>
             {children}

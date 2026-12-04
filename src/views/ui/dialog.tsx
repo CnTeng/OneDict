@@ -39,7 +39,7 @@ export function Dialog({
       {...props}
       ref={dialog}
       class={cn(
-        "border-border bg-background text-foreground m-auto max-h-[85vh] w-[min(32rem,calc(100%-2rem))] overflow-y-auto rounded-lg border p-6 shadow-xl backdrop:bg-black/50",
+        "bg-secondary border-border text-foreground open:animate-sidebar-enter m-auto max-h-[85vh] w-[min(32rem,calc(100%-2rem))] overflow-y-auto rounded-3xl border p-6 shadow-2xl backdrop:bg-black/35 backdrop:backdrop-blur-xs",
         className,
       )}
     >

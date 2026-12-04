@@ -18,7 +18,7 @@ export function Context({ context, text, class: className }: ContextProps) {
       <div class="text-muted-foreground mb-1.5 ml-1 text-[0.68rem] font-bold tracking-[0.14em] uppercase">
         {t("context.title")}
       </div>
-      <div class="border-border/35 bg-secondary/35 text-foreground rounded-xl border px-4 py-3 text-[0.9rem] leading-relaxed whitespace-pre-wrap italic shadow-sm">
+      <div class="bg-secondary text-foreground rounded-2xl px-4 py-3 text-[0.9rem] leading-relaxed whitespace-pre-wrap">
         <MarkdownContent source={value} />
       </div>
     </div>

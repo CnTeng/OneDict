@@ -7,15 +7,5 @@ body {
 }
 
 body {
-  @apply bg-background text-foreground;
-}
-
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  background:
-    linear-gradient(--alpha(var(--color-white) / 3%), --alpha(var(--color-white) / 3%)),
-    radial-gradient(circle at top, --alpha(var(--color-primary) / 8%), transparent 55%);
+  @apply bg-surface-low text-foreground;
 }

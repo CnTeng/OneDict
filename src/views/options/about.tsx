@@ -12,7 +12,7 @@ interface AboutSettingsProps {
 export function AboutSettings({ onOpenLink }: AboutSettingsProps) {
   return (
     <SettingsLayout title={t("about.title")} description={t("about.description")}>
-      <div class="divide-border border-border divide-y rounded-md border text-sm">
+      <div class="divide-border bg-secondary divide-y rounded-2xl text-sm">
         <SettingsRow label={t("about.version")}>{pkg.version}</SettingsRow>
         <SettingsRow label={t("about.author")}>{pkg.author}</SettingsRow>
         {[
