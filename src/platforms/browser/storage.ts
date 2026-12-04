@@ -1,4 +1,4 @@
-import type { IStorageAdapter, StorageValue } from "@common/types";
+import type { IStorageAdapter, StorageValue } from "@common/services";
 
 export class BrowserStorage implements IStorageAdapter {
   async get(key: string): Promise<unknown> {

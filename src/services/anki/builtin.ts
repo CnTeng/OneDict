@@ -1,4 +1,4 @@
-import type { AnkiCardAssets, AnkiModel } from "@common/types";
+import type { AnkiCardAssets, AnkiModel } from "@common/anki";
 
 export const ANKI_MODEL_NAME = "OneDict Word";
 export const ANKI_TEXT_MODEL_NAME = "OneDict Text";

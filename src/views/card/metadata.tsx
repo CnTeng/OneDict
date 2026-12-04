@@ -1,4 +1,4 @@
-import type { Metadata } from "@common/types";
+import type { Metadata } from "@common/lookup";
 import { Badge } from "@views/ui/badge";
 import { cn } from "cn";
 import { Star } from "lucide-preact";

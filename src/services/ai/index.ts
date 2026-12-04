@@ -1,11 +1,7 @@
+import type { AiConfig } from "@common/config";
 import { t } from "@common/i18n";
-import type {
-  AiConfig,
-  IAiConfigService,
-  IAiService,
-  LookupRequest,
-  TextEntry,
-} from "@common/types";
+import type { LookupRequest, TextEntry } from "@common/lookup";
+import type { IAiConfigService, IAiService } from "@common/services";
 import OpenAI from "openai";
 import { explanationPrompt } from "./prompt";
 import { REQUEST_TIMEOUT, readExplanation } from "./stream";

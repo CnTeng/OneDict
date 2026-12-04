@@ -1,4 +1,4 @@
-import type { TextEntry } from "@common/types";
+import type { TextEntry } from "@common/lookup";
 import { Context } from "@views/card/context";
 import { CardHeader } from "@views/card/header";
 import { MarkdownContent } from "@views/ui/markdown";

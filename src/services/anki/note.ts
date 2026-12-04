@@ -1,12 +1,6 @@
+import type { AnkiNote } from "@common/anki";
 import { t } from "@common/i18n";
-import type {
-  AnkiNote,
-  Definition,
-  Example,
-  Pronunciation,
-  TextEntry,
-  WordEntry,
-} from "@common/types";
+import type { Definition, Example, Pronunciation, TextEntry, WordEntry } from "@common/lookup";
 import * as z from "zod";
 import {
   ANKI_AUDIO_FILENAME_PREFIX,

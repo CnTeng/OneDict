@@ -5,7 +5,7 @@ import {
   exampleSchema,
   metadataSchema,
   pronunciationSchema,
-} from "@common/types/word";
+} from "@common/lookup";
 import { type ComponentChildren, render } from "preact";
 import type * as z from "zod";
 import { AnkiAudioService } from "./audio";

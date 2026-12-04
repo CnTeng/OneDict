@@ -1,7 +1,5 @@
 import type { AiConfig, AnkiConfig, ConfigBackup, WebdavConfig } from "./config";
-import type { LookupRequest, WordLookupTask } from "./lookup";
-import type { TextEntry } from "./text";
-import type { Pronunciation, WordEntry } from "./word";
+import type { LookupRequest, Pronunciation, TextEntry, WordEntry, WordLookupTask } from "./lookup";
 
 export type StorageValue = string | number | boolean | object | null;
 

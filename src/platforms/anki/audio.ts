@@ -1,5 +1,6 @@
 import { t } from "@common/i18n";
-import type { IAudioService, Pronunciation } from "@common/types";
+import type { Pronunciation } from "@common/lookup";
+import type { IAudioService } from "@common/services";
 
 export class AnkiAudioService implements IAudioService {
   private readonly links: readonly (HTMLAnchorElement | undefined)[];

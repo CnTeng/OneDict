@@ -1,4 +1,5 @@
-import type { AnkiCardAssets, TextEntry, WordEntry } from "@common/types";
+import type { AnkiCardAssets } from "@common/anki";
+import type { TextEntry, WordEntry } from "@common/lookup";
 import {
   ANKI_TEMPLATE_MARKER,
   ANKI_TEXT_TEMPLATE_MARKER,

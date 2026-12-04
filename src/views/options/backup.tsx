@@ -1,6 +1,6 @@
+import { type ConfigBackup, webdavConfigSchema } from "@common/config";
 import { t } from "@common/i18n";
-import type { ConfigBackup, ConfigBackupTarget } from "@common/types";
-import { webdavConfigSchema } from "@common/types/config";
+import type { ConfigBackupTarget } from "@common/services";
 import { useServices } from "@views/services";
 import { Button } from "@views/ui/button";
 import { Dialog } from "@views/ui/dialog";

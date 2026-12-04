@@ -1,5 +1,5 @@
+import { ankiConfigSchema } from "@common/config";
 import { t } from "@common/i18n";
-import { ankiConfigSchema } from "@common/types/config";
 import { useServices } from "@views/services";
 import { Button } from "@views/ui/button";
 import { Input } from "@views/ui/input";

@@ -1,5 +1,5 @@
 import iconUrl from "@assets/providers/jisho.png?inline";
-import type { Definition, Pronunciation, WordEntry } from "@common/types";
+import type { Definition, Pronunciation, WordEntry } from "@common/lookup";
 import * as z from "zod";
 import { DictionaryProvider } from "../provider";
 

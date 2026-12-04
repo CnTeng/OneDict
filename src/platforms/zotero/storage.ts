@@ -1,4 +1,4 @@
-import type { IStorageAdapter, StorageValue } from "@common/types";
+import type { IStorageAdapter, StorageValue } from "@common/services";
 
 function parseZoteroValue(raw: unknown): unknown {
   if (raw == null) return undefined;

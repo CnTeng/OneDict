@@ -1,4 +1,5 @@
-import type { AnkiCardAssets, IAppServices, IFileService, IStorageAdapter } from "@common/types";
+import type { AnkiCardAssets } from "@common/anki";
+import type { IAppServices, IFileService, IStorageAdapter } from "@common/services";
 import { AiService } from "./ai";
 import { AnkiService } from "./anki";
 import { AudioService } from "./audio";

@@ -1,4 +1,4 @@
-import type { IDictionaryProvider } from "@common/types";
+import type { IDictionaryProvider } from "@common/services";
 import { BingDictionary } from "./bing";
 import { JishoDictionary } from "./jisho";
 import { YoudaoDictionary } from "./youdao";

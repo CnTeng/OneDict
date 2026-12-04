@@ -1,12 +1,8 @@
+import type { AnkiCardAssets } from "@common/anki";
+import type { AnkiConfig } from "@common/config";
 import { t } from "@common/i18n";
-import type {
-  AnkiCardAssets,
-  AnkiConfig,
-  IAnkiConfigService,
-  IAnkiService,
-  TextEntry,
-  WordEntry,
-} from "@common/types";
+import type { TextEntry, WordEntry } from "@common/lookup";
+import type { IAnkiConfigService, IAnkiService } from "@common/services";
 import { AnkiClient } from "./client";
 
 export class AnkiService implements IAnkiService {

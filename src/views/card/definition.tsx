@@ -1,4 +1,4 @@
-import type { Definition, Example } from "@common/types";
+import type { Definition, Example } from "@common/lookup";
 import { cn } from "cn";
 import type { ComponentChildren, ComponentProps } from "preact";
 import { useState } from "preact/hooks";
