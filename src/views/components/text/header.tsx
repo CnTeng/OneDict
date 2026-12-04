@@ -4,10 +4,10 @@ import { Badge } from "../badge";
 interface TextHeaderProps {
   text: string;
   source: string;
-  className?: string;
+  class?: string;
 }
 
-export function TextHeader({ text, source, className }: TextHeaderProps) {
+export function TextHeader({ text, source, class: className }: TextHeaderProps) {
   return (
     <div class={cn("flex flex-wrap items-baseline gap-2.5", className)}>
       <h2 class="text-foreground min-w-0 text-center text-[1.65rem] leading-tight font-bold tracking-tight wrap-break-word whitespace-pre-wrap">

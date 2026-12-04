@@ -7,7 +7,7 @@ interface EditorProps {
   ariaLabel?: string;
   disabled?: boolean;
   appearance?: "note" | "content";
-  className?: string;
+  class?: string;
   placeholder?: string;
   onChanged: (value: string) => void;
 }
@@ -17,7 +17,7 @@ export function Editor({
   ariaLabel,
   disabled,
   appearance = "note",
-  className,
+  class: className,
   placeholder = "",
   onChanged,
 }: EditorProps) {
