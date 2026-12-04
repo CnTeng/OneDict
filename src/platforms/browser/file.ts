@@ -2,15 +2,16 @@ import { t } from "@common/i18n";
 import type { IFileService } from "@common/types";
 
 export class BrowserFileService implements IFileService {
-  constructor(private readonly document: Document) {}
+  constructor(private readonly getDocument: () => Document = () => document) {}
 
   read(extension: string, signal?: AbortSignal): Promise<string> {
     signal?.throwIfAborted();
-    const input = this.document.createElement("input");
+    const doc = this.getDocument();
+    const input = doc.createElement("input");
     input.type = "file";
     input.accept = extension ? `.${extension}` : "";
     input.hidden = true;
-    this.document.body.append(input);
+    doc.body.append(input);
 
     let abort: () => void;
     return new Promise<File>((resolve, reject) => {
@@ -43,15 +44,16 @@ export class BrowserFileService implements IFileService {
 
   async write(filename: string, content: string, signal?: AbortSignal): Promise<void> {
     signal?.throwIfAborted();
-    const view = this.document.defaultView;
+    const doc = this.getDocument();
+    const view = doc.defaultView;
     if (!view) throw new Error(t("file.unavailable"));
     const url = view.URL.createObjectURL(
       new view.Blob([content], { type: "application/octet-stream" }),
     );
-    const link = this.document.createElement("a");
+    const link = doc.createElement("a");
     link.href = url;
     link.download = filename;
-    this.document.body.append(link);
+    doc.body.append(link);
     link.click();
     link.remove();
     view.setTimeout(() => view.URL.revokeObjectURL(url), 1000);

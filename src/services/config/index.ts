@@ -1,12 +1,14 @@
 import { t } from "@common/i18n";
 import type {
   ConfigBackup,
+  ConfigBackupTarget,
   IAiConfigService,
   IAnkiConfigService,
-  IConfigBackupAdapter,
   IConfigService,
+  IFileService,
   IStorageAdapter,
   IWebdavConfigService,
+  WebdavConfig,
 } from "@common/types";
 import {
   aiConfigSchema,
@@ -15,28 +17,38 @@ import {
   webdavConfigSchema,
 } from "@common/types/config";
 import { ConfigStore } from "./store";
+import { WebdavBackup } from "./webdav";
 
-export { FileBackup } from "./file";
-export { WebdavBackup } from "./webdav";
+const BACKUP_FILENAME = "onedict-config.json";
 
 export class ConfigService implements IConfigService {
   readonly ai: IAiConfigService;
   readonly anki: IAnkiConfigService;
   readonly webdav: IWebdavConfigService;
 
-  constructor(storage: IStorageAdapter) {
+  constructor(
+    storage: IStorageAdapter,
+    private readonly file: IFileService,
+  ) {
     this.ai = new ConfigStore("extensions.onedict.config.ai", aiConfigSchema, storage);
     this.anki = new ConfigStore("extensions.onedict.config.anki", ankiConfigSchema, storage);
     this.webdav = new ConfigStore("extensions.onedict.config.webdav", webdavConfigSchema, storage);
   }
 
-  read(source: Pick<IConfigBackupAdapter, "read">, signal?: AbortSignal): Promise<ConfigBackup> {
+  testWebdav(config: WebdavConfig, signal?: AbortSignal): Promise<void> {
+    return new WebdavBackup(config).test(signal);
+  }
+
+  readBackup(target: ConfigBackupTarget, signal?: AbortSignal): Promise<ConfigBackup> {
     signal?.throwIfAborted();
-    return source
-      .read(signal)
-      .then((content) => {
+    const content =
+      target.type === "local"
+        ? this.file.read("json", signal)
+        : new WebdavBackup(target.config).read(signal);
+    return content
+      .then((text) => {
         signal?.throwIfAborted();
-        return configBackupSchema.safeParse(JSON.parse(content));
+        return configBackupSchema.safeParse(JSON.parse(text));
       })
       .then((result) => {
         if (!result.success) throw new Error(t("config.invalidBackup"));
@@ -49,11 +61,13 @@ export class ConfigService implements IConfigService {
       });
   }
 
-  async write(target: Pick<IConfigBackupAdapter, "write">, signal?: AbortSignal): Promise<void> {
+  async writeBackup(target: ConfigBackupTarget, signal?: AbortSignal): Promise<void> {
     signal?.throwIfAborted();
     const [ai, anki] = await Promise.all([this.ai.get(), this.anki.get()]);
     signal?.throwIfAborted();
-    await target.write(JSON.stringify(configBackupSchema.parse({ ai, anki }), null, 2), signal);
+    const content = JSON.stringify(configBackupSchema.parse({ ai, anki }), null, 2);
+    if (target.type === "local") await this.file.write(BACKUP_FILENAME, content, signal);
+    else await new WebdavBackup(target.config).write(content, signal);
   }
 
   async restoreBackup(backup: ConfigBackup): Promise<void> {

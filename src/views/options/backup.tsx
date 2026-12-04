@@ -1,12 +1,6 @@
 import { t } from "@common/i18n";
-import type {
-  ConfigBackup,
-  IConfigBackupAdapter,
-  IConfigService,
-  IFileService,
-} from "@common/types";
+import type { ConfigBackup, ConfigBackupTarget, IConfigService } from "@common/types";
 import { webdavConfigSchema } from "@common/types/config";
-import { FileBackup, WebdavBackup } from "@services/config";
 import { Button, Dialog, Input, Select } from "@views/components";
 import { FileInput, FileOutput } from "lucide-preact";
 import type { ComponentProps } from "preact";
@@ -18,11 +12,9 @@ import { SettingsRow } from "./row";
 
 export function BackupSettings({
   configService,
-  fileService,
   onDirtyChange,
 }: {
   configService: IConfigService;
-  fileService: IFileService;
   onDirtyChange: (dirty: boolean) => void;
 }) {
   const draft = useSettingsDraft(configService.webdav, webdavConfigSchema, onDirtyChange);
@@ -38,8 +30,11 @@ export function BackupSettings({
     setSettings(undefined);
   }, [destination, config.url, config.username, config.password, cancel]);
 
-  const readBackup = (source: Pick<IConfigBackupAdapter, "read">) =>
-    runAction("import", (signal) => configService.read(source, signal), {
+  const target: ConfigBackupTarget =
+    destination === "local" ? { type: "local" } : { type: "webdav", config };
+
+  const readBackup = () =>
+    runAction("import", (signal) => configService.readBackup(target, signal), {
       pending: t(destination === "local" ? "config.reading" : "webdav.reading"),
       success: t("config.ready"),
       onSuccess: setSettings,
@@ -52,27 +47,17 @@ export function BackupSettings({
         description={t("config.description")}
         draft={draft}
         showConfigActions={destination === "webdav"}
-        onTest={(next, signal) => new WebdavBackup(next).test(signal)}
+        onTest={(next, signal) => configService.testWebdav(next, signal)}
         footerActions={
           <>
             <Button
               disabled={Boolean(busy) || (destination === "webdav" && !config.url)}
               loading={busy === "export"}
               onClick={() =>
-                void runAction(
-                  "export",
-                  (signal) =>
-                    configService.write(
-                      destination === "local"
-                        ? new FileBackup(fileService)
-                        : new WebdavBackup(config),
-                      signal,
-                    ),
-                  {
-                    pending: t(destination === "local" ? "config.exporting" : "webdav.exporting"),
-                    success: t(destination === "local" ? "config.exported" : "webdav.exported"),
-                  },
-                )
+                void runAction("export", (signal) => configService.writeBackup(target, signal), {
+                  pending: t(destination === "local" ? "config.exporting" : "webdav.exporting"),
+                  success: t(destination === "local" ? "config.exported" : "webdav.exported"),
+                })
               }
             >
               <FileOutput class="size-4" />
@@ -81,11 +66,7 @@ export function BackupSettings({
             <Button
               disabled={Boolean(busy) || (destination === "webdav" && !config.url)}
               loading={busy === "import"}
-              onClick={() =>
-                void readBackup(
-                  destination === "local" ? new FileBackup(fileService) : new WebdavBackup(config),
-                )
-              }
+              onClick={() => void readBackup()}
             >
               <FileInput class="size-4" />
               {t("config.import")}
