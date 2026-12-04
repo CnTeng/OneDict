@@ -2,5 +2,5 @@
 @import "tailwindcss";
 
 body {
-  @apply bg-background text-foreground m-0 min-h-screen antialiased;
+  @apply bg-surface-low text-foreground m-0 min-h-screen antialiased;
 }

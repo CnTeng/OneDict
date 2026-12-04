@@ -2,7 +2,7 @@ import { cn } from "cn";
 import type { ComponentProps } from "preact";
 
 export const fieldControlClass = cn(
-  "border-border bg-background text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring block h-9 w-full rounded-md border px-3 py-1 text-sm shadow-xs transition-[border-color,box-shadow] outline-none focus-visible:ring-1 disabled:cursor-not-allowed disabled:opacity-50",
+  "border-input bg-background text-foreground placeholder:text-muted-foreground hover:border-foreground/40 focus-visible:border-primary focus-visible:ring-primary/20 block h-10 w-full rounded-xl border px-3.5 py-1.5 text-sm transition-[border-color,box-shadow,background-color] outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-45",
 );
 
 type InputProps = ComponentProps<"input"> & {

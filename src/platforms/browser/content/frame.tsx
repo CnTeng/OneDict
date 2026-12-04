@@ -39,5 +39,5 @@ function FrameApp() {
 }
 
 mountPage(<FrameApp />, {
-  class: "bg-background text-foreground flex h-full min-h-0 flex-col overflow-hidden",
+  class: "glass-surface text-foreground flex h-full min-h-0 flex-col overflow-hidden",
 });

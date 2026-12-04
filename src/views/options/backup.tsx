@@ -187,7 +187,7 @@ export function ConfigImportDialog({
       }
     >
       <SettingsNotice status={status} />
-      <fieldset class="divide-border border-border divide-y rounded-md border">
+      <fieldset class="divide-border bg-background/70 divide-y rounded-2xl border-0">
         <SettingsRow label={t("ai.title")}>
           <div class="space-y-1 text-sm break-all">
             <p>{settings.ai.baseUrl}</p>

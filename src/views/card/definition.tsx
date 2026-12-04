@@ -59,7 +59,7 @@ function DefinitionContent({ definition }: { definition: Definition }) {
   return (
     <div class="leading-relaxed">
       {definition.partOfSpeech && (
-        <span class="text-muted-foreground mr-2 font-serif text-xs font-medium italic">
+        <span class="bg-primary-container/60 text-primary-container-foreground mr-2 inline-block rounded-md px-1.5 py-0.5 text-[11px] font-medium">
           {definition.partOfSpeech}
         </span>
       )}

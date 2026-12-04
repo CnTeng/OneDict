@@ -1,6 +1,11 @@
 @import "@assets/theme.css";
 @import "tailwindcss" important;
 
+.onedict-root {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
 .onedict-root * {
   box-sizing: border-box;
 }

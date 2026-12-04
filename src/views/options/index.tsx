@@ -1,36 +1,17 @@
 import { t } from "@common/i18n";
-import { Sidebar, type SidebarItem, SidebarPanel } from "@views/ui/sidebar";
-import { FolderArchive, Info, Sparkles, Star } from "lucide-preact";
+import { cn } from "cn";
+import { FolderArchive, Info, type LucideIcon, Sparkles, Star } from "lucide-preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { AboutSettings } from "./about";
 import { AiSettings } from "./ai";
 import { AnkiSettings } from "./anki";
 import { BackupSettings } from "./backup";
 
-const settingsItems: readonly SidebarItem[] = [
-  {
-    id: "ai",
-    label: "ai.title",
-    icon: Sparkles,
-    iconClass: "fill-current text-yellow-500",
-  },
-  {
-    id: "anki",
-    label: "anki.title",
-    icon: Star,
-    iconClass: "fill-current text-blue-500",
-  },
-  {
-    id: "backup",
-    label: "config.title",
-    icon: FolderArchive,
-    iconClass: "fill-muted-foreground text-foreground",
-  },
-  {
-    id: "about",
-    label: "about.title",
-    icon: Info,
-  },
+const sections: readonly { id: string; label: string; icon: LucideIcon }[] = [
+  { id: "ai", label: "ai.title", icon: Sparkles },
+  { id: "anki", label: "anki.title", icon: Star },
+  { id: "backup", label: "config.title", icon: FolderArchive },
+  { id: "about", label: "about.title", icon: Info },
 ];
 
 interface OptionsPageProps {
@@ -62,28 +43,45 @@ export function OptionsPage({ onOpenLink }: OptionsPageProps) {
   return (
     <div
       ref={root}
-      class="border-border bg-background text-foreground flex w-full overflow-hidden rounded-lg border shadow-xs"
+      class="bg-background border-border text-foreground flex w-full flex-col overflow-hidden rounded-3xl border shadow-sm sm:flex-row"
     >
-      <Sidebar
-        items={settingsItems.map((item) => ({ ...item, label: t(item.label) }))}
-        selectedId={selectedId}
-        ariaLabel={t("settings.sections")}
-        onSelect={selectSection}
-        side="left"
-        showStatus={false}
+      <nav
+        aria-label={t("settings.sections")}
+        class="bg-surface-low border-border/70 flex shrink-0 gap-1 overflow-x-auto border-b p-2.5 sm:w-40 sm:flex-col sm:border-r sm:border-b-0 sm:p-3"
       >
-        <SidebarPanel key={selectedId} itemId={selectedId} class="px-4 py-6 sm:px-6">
-          {selectedId === "ai" ? (
-            <AiSettings onDirtyChange={setDirty} />
-          ) : selectedId === "anki" ? (
-            <AnkiSettings onDirtyChange={setDirty} />
-          ) : selectedId === "backup" ? (
-            <BackupSettings onDirtyChange={setDirty} />
-          ) : (
-            <AboutSettings onOpenLink={onOpenLink} />
-          )}
-        </SidebarPanel>
-      </Sidebar>
+        {sections.map(({ id, label, icon: Icon }) => {
+          const selected = id === selectedId;
+          return (
+            <button
+              key={id}
+              type="button"
+              aria-current={selected ? "page" : undefined}
+              onClick={() => selectSection(id)}
+              class={cn(
+                "focus-visible:ring-ring inline-flex shrink-0 cursor-pointer items-center gap-2.5 rounded-full px-3.5 py-2 text-sm font-medium transition-[background-color,color] outline-none focus-visible:ring-2",
+                selected
+                  ? "bg-primary-container text-primary-container-foreground"
+                  : "text-muted-foreground hover:bg-surface-high hover:text-foreground",
+              )}
+            >
+              <Icon class="size-4 shrink-0" />
+              <span class="truncate">{t(label)}</span>
+            </button>
+          );
+        })}
+      </nav>
+
+      <main key={selectedId} class="animate-sidebar-enter min-w-0 flex-1 px-5 py-6 sm:px-7">
+        {selectedId === "ai" ? (
+          <AiSettings onDirtyChange={setDirty} />
+        ) : selectedId === "anki" ? (
+          <AnkiSettings onDirtyChange={setDirty} />
+        ) : selectedId === "backup" ? (
+          <BackupSettings onDirtyChange={setDirty} />
+        ) : (
+          <AboutSettings onOpenLink={onOpenLink} />
+        )}
+      </main>
     </div>
   );
 }

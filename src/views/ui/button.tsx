@@ -3,15 +3,19 @@ import { LoaderCircle } from "lucide-preact";
 import type { ComponentProps } from "preact";
 
 const buttonBaseClass = cn(
-  "focus-visible:border-ring focus-visible:ring-ring inline-flex shrink-0 items-center justify-center gap-2 rounded-md border text-sm font-medium shadow-xs transition-[background-color,border-color,color,box-shadow] outline-none focus-visible:ring-1 disabled:cursor-not-allowed disabled:opacity-50",
+  "focus-visible:border-ring focus-visible:ring-ring inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border text-sm font-medium transition-[background-color,border-color,color,box-shadow,transform] outline-none focus-visible:ring-2 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45 disabled:active:scale-100",
 );
 
 const buttonVariantClasses = {
-  success: cn("border-success/50 bg-background text-success hover:bg-success/10"),
-  destructive: cn("border-destructive/50 bg-background text-destructive hover:bg-destructive/10"),
-  outline: cn("border-border bg-background text-foreground hover:bg-muted/70"),
+  success: cn(
+    "bg-primary-container text-primary-container-foreground border-transparent hover:brightness-95",
+  ),
+  destructive: cn(
+    "border-destructive/30 bg-destructive/8 text-destructive hover:bg-destructive/16",
+  ),
+  outline: cn("border-border/80 bg-foreground/4 text-foreground hover:bg-foreground/10"),
   ghost: cn(
-    "text-muted-foreground hover:bg-muted hover:text-foreground border-transparent bg-transparent shadow-none",
+    "text-muted-foreground hover:bg-foreground/8 hover:text-foreground border-transparent bg-transparent",
   ),
 };
 
@@ -45,8 +49,8 @@ export function Button({
       class={cn(
         buttonBaseClass,
         buttonVariantClasses[variant],
-        "h-9 whitespace-nowrap",
-        size === "icon" ? "w-9 p-0" : "px-3",
+        "h-10 whitespace-nowrap",
+        size === "icon" ? "w-10 p-0" : "px-4",
         loading && "relative text-transparent",
         className,
       )}
@@ -66,16 +70,8 @@ export function Button({
 
 type IconButtonProps = Omit<ButtonProps, "size" | "variant" | "label"> & {
   label: string;
-  size?: "sm" | "xs";
 };
 
-export function IconButton({ class: className, size = "sm", ...props }: IconButtonProps) {
-  return (
-    <Button
-      {...props}
-      variant="ghost"
-      size="icon"
-      class={cn(size === "xs" ? "size-6" : "size-8", className)}
-    />
-  );
+export function IconButton({ class: className, ...props }: IconButtonProps) {
+  return <Button {...props} variant="ghost" size="icon" class={cn("size-8", className)} />;
 }

@@ -3,18 +3,14 @@ import type { ComponentChildren } from "preact";
 
 interface BadgeProps {
   children: ComponentChildren;
-  variant?: "muted" | "secondary";
   class?: string;
 }
 
-export function Badge({ children, variant = "muted", class: className }: BadgeProps) {
+export function Badge({ children, class: className }: BadgeProps) {
   return (
     <span
       class={cn(
-        "inline-flex items-center rounded-full border px-2 py-0.5 font-medium",
-        variant === "muted"
-          ? "border-border/50 bg-muted/70 text-muted-foreground"
-          : "border-border/70 bg-secondary text-secondary-foreground",
+        "bg-surface-high/70 text-muted-foreground inline-flex items-center rounded-full px-2.5 py-0.5 font-medium",
         className,
       )}
     >
