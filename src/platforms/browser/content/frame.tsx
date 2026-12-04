@@ -1,12 +1,10 @@
-import { i18n } from "@common/i18n";
 import type { LookupRequest, WordLookupTask } from "@common/types";
 import { lookupRequestSchema } from "@common/types/lookup";
 import { LookupPanel } from "@views/lookup";
-import { ServicesProvider, useServices } from "@views/services";
-import { render } from "preact";
+import { useServices } from "@views/services";
 import { useLayoutEffect, useState } from "preact/hooks";
 import * as z from "zod";
-import { createAppServices } from "../app";
+import { mountPage } from "../mount";
 
 const lookupMessageSchema = z.object({
   action: z.literal("onedict:lookup"),
@@ -51,21 +49,6 @@ function FrameApp() {
   return <LookupPanel key={lookup?.id} tasks={lookup?.tasks} request={lookup?.request} />;
 }
 
-const app = document.createElement("div");
-app.className = "bg-background text-foreground flex h-full min-h-0 flex-col overflow-hidden";
-void i18n.changeLanguage(chrome.i18n.getUILanguage());
-document.documentElement.lang = i18n.resolvedLanguage ?? "en";
-render(
-  <ServicesProvider services={createAppServices()}>
-    <FrameApp />
-  </ServicesProvider>,
-  app,
-);
-document.body.append(app);
-window.addEventListener(
-  "pagehide",
-  () => {
-    render(null, app);
-  },
-  { once: true },
-);
+mountPage(<FrameApp />, {
+  class: "bg-background text-foreground flex h-full min-h-0 flex-col overflow-hidden",
+});
