@@ -2,6 +2,12 @@ import type { WordEntry } from "@common/lookup";
 import type { IDictionaryProvider } from "@common/services";
 import ky, { type Options, type StandardSchemaV1 } from "ky";
 
+function stripInlineHandlers(html: string): string {
+  return html.replace(/<([a-z][a-z0-9-]*)(\s[^<>]*?)?>/gi, (tag) =>
+    tag.replace(/\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, ""),
+  );
+}
+
 export abstract class DictionaryProvider implements IDictionaryProvider {
   abstract readonly id: string;
   abstract readonly name: string;
@@ -14,7 +20,7 @@ export abstract class DictionaryProvider implements IDictionaryProvider {
     return ky
       .get(url, options)
       .text()
-      .then((html) => new DOMParser().parseFromString(html, "text/html"));
+      .then((html) => new DOMParser().parseFromString(stripInlineHandlers(html), "text/html"));
   }
 
   protected fetchJson<Schema extends StandardSchemaV1>(
