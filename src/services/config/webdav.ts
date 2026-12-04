@@ -1,9 +1,9 @@
 import { t } from "@common/i18n";
-import type { IConfigBackupAdapter, WebdavConfig } from "@common/types";
+import type { WebdavConfig } from "@common/types";
 import { webdavConfigSchema } from "@common/types/config";
 import type { WebDAVClient } from "webdav/web";
 
-export class WebdavBackup implements IConfigBackupAdapter {
+export class WebdavBackup {
   constructor(private readonly config: WebdavConfig) {}
 
   test(signal?: AbortSignal): Promise<void> {

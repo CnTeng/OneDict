@@ -21,23 +21,20 @@ export type IAiConfigService = IConfigStore<AiConfig>;
 export type IAnkiConfigService = IConfigStore<AnkiConfig>;
 export type IWebdavConfigService = IConfigStore<WebdavConfig>;
 
-export interface IConfigBackupAdapter {
-  test(signal?: AbortSignal): Promise<void>;
-  read(signal?: AbortSignal): Promise<string>;
-  write(content: string, signal?: AbortSignal): Promise<void>;
-}
-
 export interface IFileService {
   read(extension: string, signal?: AbortSignal): Promise<string>;
   write(filename: string, content: string, signal?: AbortSignal): Promise<void>;
 }
 
+export type ConfigBackupTarget = { type: "local" } | { type: "webdav"; config: WebdavConfig };
+
 export interface IConfigService {
   readonly anki: IAnkiConfigService;
   readonly ai: IAiConfigService;
   readonly webdav: IWebdavConfigService;
-  read(source: Pick<IConfigBackupAdapter, "read">, signal?: AbortSignal): Promise<ConfigBackup>;
-  write(target: Pick<IConfigBackupAdapter, "write">, signal?: AbortSignal): Promise<void>;
+  testWebdav(config: WebdavConfig, signal?: AbortSignal): Promise<void>;
+  readBackup(target: ConfigBackupTarget, signal?: AbortSignal): Promise<ConfigBackup>;
+  writeBackup(target: ConfigBackupTarget, signal?: AbortSignal): Promise<void>;
   restoreBackup(backup: ConfigBackup): Promise<void>;
 }
 
@@ -77,7 +74,6 @@ export interface IAnkiService {
 }
 
 export interface IAppServices {
-  readonly file: IFileService;
   readonly config: IConfigService;
   readonly dictionary: IDictionaryService;
   readonly anki: IAnkiService;

@@ -1,5 +1,5 @@
 import { t } from "@common/i18n";
-import type { IAiService, IAnkiService, IConfigService, IFileService } from "@common/types";
+import type { IAiService, IAnkiService, IConfigService } from "@common/types";
 import { Sidebar, type SidebarItem, SidebarPanel } from "@views/components/sidebar";
 import { FolderArchive, Info, Sparkles, Star } from "lucide-preact";
 import { useEffect, useRef, useState } from "preact/hooks";
@@ -38,7 +38,6 @@ interface OptionsPageProps {
   configService: IConfigService;
   ankiService: IAnkiService;
   aiService: IAiService;
-  fileService: IFileService;
   onOpenLink?: (url: string) => void;
 }
 
@@ -46,7 +45,6 @@ export function OptionsPage({
   configService,
   ankiService,
   aiService,
-  fileService,
   onOpenLink,
 }: OptionsPageProps) {
   const [selectedId, setSelectedId] = useState("ai");
@@ -97,11 +95,7 @@ export function OptionsPage({
               onDirtyChange={setDirty}
             />
           ) : selectedId === "backup" ? (
-            <BackupSettings
-              configService={configService}
-              onDirtyChange={setDirty}
-              fileService={fileService}
-            />
+            <BackupSettings configService={configService} onDirtyChange={setDirty} />
           ) : (
             <AboutSettings onOpenLink={onOpenLink} />
           )}
