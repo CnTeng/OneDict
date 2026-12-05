@@ -1,145 +1,113 @@
-import { type ConfigBackup, webdavConfigSchema } from "@common/config";
+import type { ConfigBackup } from "@common/config";
+import { errorMessage } from "@common/error";
 import { t } from "@common/i18n";
-import type { ConfigBackupTarget } from "@common/services";
 import { useServices } from "@views/services";
 import { Button } from "@views/ui/button";
 import { Dialog } from "@views/ui/dialog";
-import { Input } from "@views/ui/input";
-import { Select } from "@views/ui/select";
 import { FileInput, FileOutput } from "lucide-preact";
-import { useEffect, useState } from "preact/hooks";
-import { SettingsNotice, SettingsPage, SettingsRow } from "./form";
-import { type SettingsStatus, useSettingsStore } from "./store";
+import { useEffect, useRef, useState } from "preact/hooks";
+import { SettingsLayout, SettingsNotice, SettingsRow } from "./form";
+import type { SettingsStatus } from "./store";
 
-export function BackupSettings({ onDirtyChange }: { onDirtyChange: (dirty: boolean) => void }) {
+type BackupAction = "export" | "import";
+
+export function BackupSettings() {
   const { config: configService } = useServices();
-  const store = useSettingsStore(configService.webdav, webdavConfigSchema, onDirtyChange);
-  const config = store.config.value;
-  const busy = store.busy.value;
-  const [destination, setDestination] = useState("local");
+  const [busy, setBusy] = useState<BackupAction>();
+  const [status, setStatus] = useState<SettingsStatus>();
   const [settings, setSettings] = useState<ConfigBackup>();
+  const controllerRef = useRef<AbortController | null>(null);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
-  useEffect(() => {
-    if (destination !== "webdav") return;
-    store.cancel("test");
-    store.cancel("import");
-    store.cancel("export");
-    setSettings(undefined);
-  }, [destination, config.url, config.username, config.password, store]);
+  useEffect(
+    () => () => {
+      clearTimeout(timerRef.current);
+      controllerRef.current?.abort();
+    },
+    [],
+  );
 
-  const target: ConfigBackupTarget =
-    destination === "local" ? { type: "local" } : { type: "webdav", config };
+  const showStatus = (level: SettingsStatus["level"], message: string) => {
+    clearTimeout(timerRef.current);
+    setStatus({ level, message });
+    if (level === "success") {
+      timerRef.current = setTimeout(() => setStatus(undefined), 3000);
+    }
+  };
 
-  const readBackup = () =>
-    store.runAction("import", (signal) => configService.readBackup(target, signal), {
-      pending: t(destination === "local" ? "config.reading" : "webdav.reading"),
-      success: t("config.ready"),
-      onSuccess: setSettings,
-    });
+  const runAction = async <R,>(
+    action: BackupAction,
+    operation: (signal: AbortSignal) => Promise<R>,
+    messages: { pending: string; success: string; onSuccess?: (result: R) => void },
+  ) => {
+    if (controllerRef.current) return;
+    const controller = new AbortController();
+    controllerRef.current = controller;
+    setBusy(action);
+    showStatus("info", messages.pending);
+
+    try {
+      const result = await operation(controller.signal);
+      if (controller.signal.aborted) return;
+      messages.onSuccess?.(result);
+      showStatus("success", messages.success);
+    } catch (error: unknown) {
+      if (!controller.signal.aborted) showStatus("error", errorMessage(error));
+    } finally {
+      if (controllerRef.current === controller) {
+        controllerRef.current = null;
+        if (!controller.signal.aborted) setBusy(undefined);
+      }
+    }
+  };
 
   return (
     <>
-      <SettingsPage
-        title={t("config.title")}
-        description={t("config.description")}
-        store={store}
-        showConfigActions={destination === "webdav"}
-        onTest={(next, signal) => configService.testWebdav(next, signal)}
-        footerActions={
-          <>
-            <Button
-              disabled={Boolean(busy) || (destination === "webdav" && !config.url)}
-              loading={busy === "export"}
-              onClick={() =>
-                void store.runAction(
-                  "export",
-                  (signal) => configService.writeBackup(target, signal),
-                  {
-                    pending: t(destination === "local" ? "config.exporting" : "webdav.exporting"),
-                    success: t(destination === "local" ? "config.exported" : "webdav.exported"),
-                  },
-                )
-              }
-            >
-              <FileOutput class="size-4" />
-              {t("config.export")}
-            </Button>
-            <Button
-              disabled={Boolean(busy) || (destination === "webdav" && !config.url)}
-              loading={busy === "import"}
-              onClick={() => void readBackup()}
-            >
-              <FileInput class="size-4" />
-              {t("config.import")}
-            </Button>
-          </>
-        }
-      >
-        <SettingsRow
-          label={t("config.destination")}
-          htmlFor="backup-destination"
-          description={t(destination === "local" ? "config.fileHint" : "webdav.description")}
-        >
-          <Select
-            id="backup-destination"
-            name="destination"
-            value={destination}
-            onChange={(event) => {
-              store.clearStatus();
-              setDestination(event.currentTarget.value);
-            }}
-          >
-            <option value="local">{t("config.local")}</option>
-            <option value="webdav">{t("webdav.title")}</option>
-          </Select>
-        </SettingsRow>
-        {destination === "webdav" && (
-          <>
-            <SettingsRow
-              label={t("webdav.url")}
-              htmlFor="webdav-url"
-              description={t("webdav.urlHint")}
-            >
-              <Input
-                id="webdav-url"
-                name="url"
-                type="url"
-                value={config.url}
-                placeholder="https://example.com/dav/"
-                onInput={(event) => store.change({ url: event.currentTarget.value })}
-              />
-            </SettingsRow>
-            <SettingsRow label={t("webdav.username")} htmlFor="webdav-username">
-              <Input
-                id="webdav-username"
-                name="username"
-                value={config.username}
-                autoComplete="off"
-                onInput={(event) => store.change({ username: event.currentTarget.value })}
-              />
-            </SettingsRow>
-            <SettingsRow label={t("webdav.password")} htmlFor="webdav-password">
-              <Input
-                id="webdav-password"
-                name="password"
-                type="password"
-                value={config.password}
-                autoComplete="off"
-                onInput={(event) => store.change({ password: event.currentTarget.value })}
-              />
-            </SettingsRow>
-          </>
-        )}
-      </SettingsPage>
+      <SettingsLayout title={t("config.title")} description={t("config.description")}>
+        <SettingsNotice status={status} />
+        <div class="bg-secondary rounded-2xl">
+          <SettingsRow label={t("config.local")} description={t("config.fileHint")}>
+            <div class="flex flex-wrap justify-end gap-2">
+              <Button
+                disabled={Boolean(busy)}
+                loading={busy === "export"}
+                onClick={() =>
+                  void runAction("export", (signal) => configService.writeBackup(signal), {
+                    pending: t("config.exporting"),
+                    success: t("config.exported"),
+                  })
+                }
+              >
+                <FileOutput class="size-4" />
+                {t("config.export")}
+              </Button>
+              <Button
+                disabled={Boolean(busy)}
+                loading={busy === "import"}
+                onClick={() =>
+                  void runAction("import", (signal) => configService.readBackup(signal), {
+                    pending: t("config.reading"),
+                    success: t("config.ready"),
+                    onSuccess: setSettings,
+                  })
+                }
+              >
+                <FileInput class="size-4" />
+                {t("config.import")}
+              </Button>
+            </div>
+          </SettingsRow>
+        </div>
+      </SettingsLayout>
 
       {settings && (
         <ConfigImportDialog
           settings={settings}
           busy={Boolean(busy)}
-          status={store.status.value?.level === "error" ? store.status.value : undefined}
+          status={status?.level === "error" ? status : undefined}
           onClose={() => setSettings(undefined)}
           onImport={() =>
-            store.runAction("import", () => configService.restoreBackup(settings), {
+            runAction("import", () => configService.restoreBackup(settings), {
               pending: t("config.restoring"),
               success: t("config.restored"),
               onSuccess: () => setSettings(undefined),

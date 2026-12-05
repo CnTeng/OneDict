@@ -1,5 +1,4 @@
 import type { WordEntry } from "@common/lookup";
-import type { IDictionaryProvider } from "@common/services";
 import ky, { type Options, type StandardSchemaV1 } from "ky";
 
 function stripInlineHandlers(html: string): string {
@@ -8,7 +7,7 @@ function stripInlineHandlers(html: string): string {
   );
 }
 
-export abstract class DictionaryProvider implements IDictionaryProvider {
+export abstract class DictionaryProvider {
   abstract readonly id: string;
   abstract readonly name: string;
   abstract readonly iconUrl: string;

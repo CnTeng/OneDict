@@ -5,7 +5,7 @@ import { batch, computed, signal, useSignalEffect } from "@preact/signals";
 import { useEffect, useMemo } from "preact/hooks";
 import type * as z from "zod";
 
-export type SettingsAction = "save" | "test" | "fetch" | "template" | "import" | "export";
+export type SettingsAction = "save" | "test" | "fetch" | "template";
 
 export interface SettingsStatus {
   level: "success" | "error" | "info";

@@ -1,7 +1,7 @@
 import type { AiConfig } from "@common/config";
 import { t } from "@common/i18n";
 import type { AiExplainMode, LookupRequest, TextEntry } from "@common/lookup";
-import type { AiExplainOptions, IAiConfigService, IAiService } from "@common/services";
+import type { AiExplainOptions, IAiService, IConfigStore } from "@common/services";
 import OpenAI from "openai";
 import QuickLRU from "quick-lru";
 import { explanationPrompt } from "./prompt";
@@ -16,7 +16,7 @@ export class AiService implements IAiService {
   });
 
   constructor(
-    private readonly config: IAiConfigService,
+    private readonly config: IConfigStore<AiConfig>,
     private readonly logger?: OpenAI["logger"],
   ) {}
 

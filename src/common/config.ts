@@ -36,28 +36,3 @@ export const configBackupSchema = z.strictObject({
 });
 
 export type ConfigBackup = z.output<typeof configBackupSchema>;
-
-export const webdavConfigSchema = z
-  .object({
-    url: z
-      .union([
-        z.literal(""),
-        z.url({ protocol: /^https?$/, error: () => t("webdav.invalidConnection") }).refine(
-          (value) => {
-            const url = new URL(value);
-            return !url.username && !url.password && !url.search && !url.hash;
-          },
-          { error: () => t("webdav.invalidConnection") },
-        ),
-      ])
-      .default(""),
-    username: z
-      .string()
-      .max(4096)
-      .refine((value) => !value.includes(":"), { error: () => t("webdav.invalidConnection") })
-      .default(""),
-    password: z.string().max(4096).default(""),
-  })
-  .prefault({});
-
-export type WebdavConfig = z.output<typeof webdavConfigSchema>;
