@@ -1,9 +1,17 @@
 import { resolveSupportedLanguages } from "@common/language";
 import type { LookupRequest, WordLookupResult, WordLookupTask } from "@common/lookup";
 import type { IDictionaryService } from "@common/services";
+import QuickLRU from "quick-lru";
 import { dictionaryProviders } from "./providers";
 
+const CACHE_TTL_MS = 30 * 60 * 1000;
+
 export class DictionaryService implements IDictionaryService {
+  private readonly cache = new QuickLRU<string, WordLookupResult>({
+    maxSize: 200,
+    maxAge: CACHE_TTL_MS,
+  });
+
   lookup({ text, context }: LookupRequest): WordLookupTask[] {
     const languages = resolveSupportedLanguages(
       text,
@@ -24,10 +32,14 @@ export class DictionaryService implements IDictionaryService {
         const language = provider.supportedLanguages.find((language) =>
           languages.includes(language),
         );
+        const cacheKey = `${provider.id}:${language ?? ""}:${text.trim().toLowerCase()}`;
+        const cached = this.cache.get(cacheKey);
+        if (cached) return { ...source, result: Promise.resolve(cached) };
+
         const result = Promise.resolve()
           .then(() => provider.lookup(text))
-          .then((entry): WordLookupResult =>
-            entry
+          .then((entry): WordLookupResult => {
+            const lookupResult: WordLookupResult = entry
               ? {
                   status: "found",
                   entry: {
@@ -35,8 +47,10 @@ export class DictionaryService implements IDictionaryService {
                     metadata: { ...entry.metadata, ...(language ? { language } : {}) },
                   },
                 }
-              : { status: "empty" },
-          )
+              : { status: "empty" };
+            this.cache.set(cacheKey, lookupResult);
+            return lookupResult;
+          })
           .catch((error: unknown): WordLookupResult => ({
             status: "failed",
             error,

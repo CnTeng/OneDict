@@ -125,7 +125,7 @@ export function TextLookup({ store }: { store: LookupStore }) {
             {phase !== "idle" && !loading && (
               <IconButton
                 label={generated ? t("ai.regenerate") : t("ai.retry")}
-                onClick={() => void ai.generate()}
+                onClick={() => void ai.generate(true)}
               >
                 <RefreshCw class="size-4" />
               </IconButton>

@@ -22,13 +22,13 @@ export function createPlatformServices({
   logger,
 }: AppServicesOptions): () => IAppServices {
   const config = new ConfigService(storage, file);
-  const audio = new AudioService(createAudioElement);
-
-  return () => ({
+  const services: IAppServices = {
     config,
     dictionary: new DictionaryService(),
     anki: new AnkiService(config.anki, ankiAssets),
     ai: new AiService(config.ai, logger),
-    audio,
-  });
+    audio: new AudioService(createAudioElement),
+  };
+
+  return () => services;
 }

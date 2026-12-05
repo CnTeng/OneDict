@@ -45,6 +45,7 @@ export interface IConfigService {
 
 export interface AiExplainOptions {
   mode?: AiExplainMode;
+  force?: boolean;
   signal?: AbortSignal;
   onContent?: (content: string) => void;
 }
