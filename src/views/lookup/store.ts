@@ -90,7 +90,7 @@ class AiLookupState {
     readonly mode: AiExplainMode,
   ) {}
 
-  async generate() {
+  async generate(force = false) {
     if (this.disposed || (this.controller && !this.controller.signal.aborted)) return;
     const controller = new AbortController();
     this.controller = controller;
@@ -101,11 +101,16 @@ class AiLookupState {
     });
 
     try {
-      const entry = await this.store.explain(this.mode, controller.signal, (content) => {
-        if (this.controller === controller && !controller.signal.aborted) {
-          this.streamed.value = content;
-        }
-      });
+      const entry = await this.store.explain(
+        this.mode,
+        controller.signal,
+        (content) => {
+          if (this.controller === controller && !controller.signal.aborted) {
+            this.streamed.value = content;
+          }
+        },
+        force,
+      );
       if (this.controller !== controller || controller.signal.aborted) return;
       batch(() => {
         this.draft.value = entry.explanation;
@@ -217,13 +222,18 @@ export class LookupStore {
     }
   }
 
-  explain(mode: AiExplainMode, signal: AbortSignal, onContent: (content: string) => void) {
+  explain(
+    mode: AiExplainMode,
+    signal: AbortSignal,
+    onContent: (content: string) => void,
+    force = false,
+  ) {
     return this.services.ai.explain(
       {
         text: this.request.text,
         context: { context: this.context.peek(), lang: this.request.context?.lang ?? "" },
       },
-      { mode, signal, onContent },
+      { mode, force, signal, onContent },
     );
   }
 

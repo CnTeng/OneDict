@@ -3,10 +3,18 @@ import { t } from "@common/i18n";
 import type { AiExplainMode, LookupRequest, TextEntry } from "@common/lookup";
 import type { AiExplainOptions, IAiConfigService, IAiService } from "@common/services";
 import OpenAI from "openai";
+import QuickLRU from "quick-lru";
 import { explanationPrompt } from "./prompt";
 import { REQUEST_TIMEOUT, readExplanation } from "./stream";
 
+const CACHE_TTL_MS = 30 * 60 * 1000;
+
 export class AiService implements IAiService {
+  private readonly cache = new QuickLRU<string, TextEntry>({
+    maxSize: 100,
+    maxAge: CACHE_TTL_MS,
+  });
+
   constructor(
     private readonly config: IAiConfigService,
     private readonly logger?: OpenAI["logger"],
@@ -20,21 +28,38 @@ export class AiService implements IAiService {
 
   async explain(
     { text, context }: LookupRequest,
-    { mode = "language", signal, onContent }: AiExplainOptions = {},
+    { mode = "language", force = false, signal, onContent }: AiExplainOptions = {},
   ): Promise<TextEntry> {
     const trimmed = text.trim();
     if (!trimmed) throw new Error(t("errors.textRequired"));
     const config = await this.config.get();
+    const trimmedContext = context?.context.trim() ?? "";
+    const cacheKey = JSON.stringify([
+      mode,
+      trimmed,
+      trimmedContext,
+      context?.lang ?? "",
+      config.baseUrl,
+      config.model,
+      config.responseLanguage,
+    ]);
+    if (!force) {
+      const cached = this.cache.get(cacheKey);
+      if (cached) return cached;
+    }
+
     const explanation = await this.complete(
       config,
       JSON.stringify({
         text: trimmed,
-        context: context?.context.trim() ?? "",
+        context: trimmedContext,
         language: context?.lang,
       }),
       { mode, signal, onContent },
     );
-    return { text: trimmed, explanation };
+    const entry: TextEntry = { text: trimmed, explanation };
+    this.cache.set(cacheKey, entry);
+    return entry;
   }
 
   async listModels(config: AiConfig, signal?: AbortSignal): Promise<string[]> {
