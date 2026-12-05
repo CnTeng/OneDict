@@ -90,7 +90,7 @@ class AiLookupState {
     readonly mode: AiExplainMode,
   ) {}
 
-  async generate(force = false) {
+  generate(force = false) {
     if (this.disposed || (this.controller && !this.controller.signal.aborted)) return;
     const controller = new AbortController();
     this.controller = controller;
@@ -100,8 +100,8 @@ class AiLookupState {
       this.error.value = undefined;
     });
 
-    try {
-      const entry = await this.store.explain(
+    return this.store
+      .explain(
         this.mode,
         controller.signal,
         (content) => {
@@ -110,27 +110,28 @@ class AiLookupState {
           }
         },
         force,
-      );
-      if (this.controller !== controller || controller.signal.aborted) return;
-      batch(() => {
-        this.draft.value = entry.explanation;
-        this.editing.value = false;
-      });
-    } catch (reason: unknown) {
-      if (this.controller === controller && !controller.signal.aborted) {
-        this.error.value = errorMessage(reason);
-      }
-    } finally {
-      if (this.controller === controller) {
-        this.controller = undefined;
-        if (!controller.signal.aborted) {
-          batch(() => {
-            this.streamed.value = "";
-            this.phase.value = "done";
-          });
+      )
+      .then((entry) => {
+        if (this.controller !== controller || controller.signal.aborted) return;
+        batch(() => {
+          this.draft.value = entry.explanation;
+          this.editing.value = false;
+        });
+      })
+      .catch((reason: unknown) => {
+        if (this.controller === controller && !controller.signal.aborted) {
+          this.error.value = errorMessage(reason);
         }
-      }
-    }
+      })
+      .finally(() => {
+        if (this.controller !== controller) return;
+        this.controller = undefined;
+        if (controller.signal.aborted) return;
+        batch(() => {
+          this.streamed.value = "";
+          this.phase.value = "done";
+        });
+      });
   }
 
   cancel() {
