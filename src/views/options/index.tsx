@@ -77,7 +77,7 @@ export function OptionsPage({ onOpenLink }: OptionsPageProps) {
         ) : selectedId === "anki" ? (
           <AnkiSettings onDirtyChange={setDirty} />
         ) : selectedId === "backup" ? (
-          <BackupSettings onDirtyChange={setDirty} />
+          <BackupSettings />
         ) : (
           <AboutSettings onOpenLink={onOpenLink} />
         )}

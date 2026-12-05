@@ -1,10 +1,10 @@
-import type { IDictionaryProvider } from "@common/services";
+import type { DictionaryProvider } from "../provider";
 import { BingDictionary } from "./bing";
 import { JishoDictionary } from "./jisho";
 import { YoudaoDictionary } from "./youdao";
 import { ZdicDictionary } from "./zdic";
 
-export const dictionaryProviders: readonly IDictionaryProvider[] = [
+export const dictionaryProviders: readonly DictionaryProvider[] = [
   new YoudaoDictionary(),
   new BingDictionary(),
   new ZdicDictionary(),

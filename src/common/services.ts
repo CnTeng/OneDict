@@ -1,4 +1,4 @@
-import type { AiConfig, AnkiConfig, ConfigBackup, WebdavConfig } from "./config";
+import type { AiConfig, AnkiConfig, ConfigBackup } from "./config";
 import type {
   AiExplainMode,
   LookupRequest,
@@ -22,24 +22,16 @@ export interface IConfigStore<T> {
   onDidChange(listener: (config: T) => void): () => void;
 }
 
-export type IAiConfigService = IConfigStore<AiConfig>;
-export type IAnkiConfigService = IConfigStore<AnkiConfig>;
-export type IWebdavConfigService = IConfigStore<WebdavConfig>;
-
 export interface IFileService {
   read(extension: string, signal?: AbortSignal): Promise<string>;
   write(filename: string, content: string, signal?: AbortSignal): Promise<void>;
 }
 
-export type ConfigBackupTarget = { type: "local" } | { type: "webdav"; config: WebdavConfig };
-
 export interface IConfigService {
-  readonly anki: IAnkiConfigService;
-  readonly ai: IAiConfigService;
-  readonly webdav: IWebdavConfigService;
-  testWebdav(config: WebdavConfig, signal?: AbortSignal): Promise<void>;
-  readBackup(target: ConfigBackupTarget, signal?: AbortSignal): Promise<ConfigBackup>;
-  writeBackup(target: ConfigBackupTarget, signal?: AbortSignal): Promise<void>;
+  readonly anki: IConfigStore<AnkiConfig>;
+  readonly ai: IConfigStore<AiConfig>;
+  readBackup(signal?: AbortSignal): Promise<ConfigBackup>;
+  writeBackup(signal?: AbortSignal): Promise<void>;
   restoreBackup(backup: ConfigBackup): Promise<void>;
 }
 
@@ -58,15 +50,6 @@ export interface IAiService {
 
 export interface IDictionaryService {
   lookup(request: LookupRequest): WordLookupTask[];
-}
-
-export interface IDictionaryProvider {
-  readonly id: string;
-  readonly name: string;
-  readonly iconUrl: string;
-  readonly supportedLanguages: readonly string[];
-
-  lookup(word: string): Promise<WordEntry | null>;
 }
 
 export interface IAudioService {

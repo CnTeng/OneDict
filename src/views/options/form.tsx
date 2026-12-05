@@ -85,7 +85,6 @@ interface SettingsPageProps<T extends Record<string, unknown>> {
   onTest: (config: T, signal: AbortSignal) => Promise<unknown>;
   allowEditingWhileFetching?: boolean;
   footerActions?: ComponentChildren;
-  showConfigActions?: boolean;
   children: ComponentChildren;
 }
 
@@ -96,7 +95,6 @@ export function SettingsPage<T extends Record<string, unknown>>({
   onTest,
   allowEditingWhileFetching = false,
   footerActions,
-  showConfigActions = true,
   children,
 }: SettingsPageProps<T>) {
   const loading = store.loading.value;
@@ -128,7 +126,7 @@ export function SettingsPage<T extends Record<string, unknown>>({
           method="post"
           onSubmit={(event) => {
             event.preventDefault();
-            if (showConfigActions && dirty && !busy) void store.save();
+            if (dirty && !busy) void store.save();
           }}
         >
           <fieldset
@@ -139,42 +137,36 @@ export function SettingsPage<T extends Record<string, unknown>>({
             {children}
           </fieldset>
           <footer class="border-border flex flex-wrap gap-2 border-t pt-4">
-            {showConfigActions && (
-              <Button
-                variant="destructive"
-                size="icon"
-                label={t("settings.reset")}
-                disabled={Boolean(busy)}
-                onClick={() => store.reset()}
-              >
-                <RotateCcw class="size-4" />
-              </Button>
-            )}
+            <Button
+              variant="destructive"
+              size="icon"
+              label={t("settings.reset")}
+              disabled={Boolean(busy)}
+              onClick={() => store.reset()}
+            >
+              <RotateCcw class="size-4" />
+            </Button>
             <div class="flex flex-1 flex-wrap justify-end gap-2">
               {footerActions}
-              {showConfigActions && (
-                <>
-                  <Button
-                    size="icon"
-                    label={t("settings.test")}
-                    loading={busy === "test"}
-                    disabled={Boolean(busy)}
-                    onClick={() => void store.test(onTest)}
-                  >
-                    <PlugZap class="size-4" />
-                  </Button>
-                  <Button
-                    type="submit"
-                    variant="success"
-                    size="icon"
-                    label={t("settings.save")}
-                    loading={busy === "save"}
-                    disabled={Boolean(busy) || !dirty}
-                  >
-                    <Save class="size-4" />
-                  </Button>
-                </>
-              )}
+              <Button
+                size="icon"
+                label={t("settings.test")}
+                loading={busy === "test"}
+                disabled={Boolean(busy)}
+                onClick={() => void store.test(onTest)}
+              >
+                <PlugZap class="size-4" />
+              </Button>
+              <Button
+                type="submit"
+                variant="success"
+                size="icon"
+                label={t("settings.save")}
+                loading={busy === "save"}
+                disabled={Boolean(busy) || !dirty}
+              >
+                <Save class="size-4" />
+              </Button>
             </div>
           </footer>
         </form>
