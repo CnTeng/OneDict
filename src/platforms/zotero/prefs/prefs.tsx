@@ -1,6 +1,4 @@
 import { OptionsPage } from "@views/options";
-import { ServicesProvider } from "@views/services";
-import { createAppServices } from "../app";
 import { mountRoot } from "../mount";
 
 let registeredPaneId: string | null = null;
@@ -15,9 +13,7 @@ export function mountPrefs(document: Document) {
   mountedPrefs.get(doc)?.();
   const dispose = mountRoot(
     root,
-    <ServicesProvider services={createAppServices()}>
-      <OptionsPage onOpenLink={(url) => Zotero.launchURL(url)} />
-    </ServicesProvider>,
+    <OptionsPage onOpenLink={(url) => Zotero.launchURL(url)} />,
     () => {
       if (mountedPrefs.get(doc) === dispose) mountedPrefs.delete(doc);
     },

@@ -1,7 +1,9 @@
+import { ServicesProvider } from "@views/services";
 import { type ComponentChildren, render } from "preact";
+import { createAppServices } from "./app";
 
 export function mountRoot(root: HTMLElement, content: ComponentChildren, onDispose: () => void) {
-  render(content, root);
+  render(<ServicesProvider services={createAppServices()}>{content}</ServicesProvider>, root);
 
   let disposed = false;
   const dispose = () => {
