@@ -162,7 +162,6 @@
     "open": "Open file",
     "save": "Save file",
     "canceled": "File selection canceled.",
-    "unavailable": "No file destination is available.",
     "unreadable": "Could not read this file as text."
   }
 }

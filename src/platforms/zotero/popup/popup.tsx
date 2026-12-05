@@ -1,14 +1,11 @@
 import { extractContext } from "@common/selection";
 import { LookupPanel } from "@views/lookup";
-import { ServicesProvider } from "@views/services";
-import { createAppServices } from "../app";
 import { mountRoot } from "../mount";
 import popupStyle from "./popup.css?inline";
 
 const mountedPopups = new Set<() => void>();
 
 const handler = (event: _ZoteroTypes.Reader.EventParams<"renderTextSelectionPopup">) => {
-  const services = createAppServices();
   const { reader, params, append } = event;
   // Zotero obtains this document through `event.detail.wrappedJSObject`, whose
   // Xray waiver is transitive. Rewrap it so UI-library expandos and event
@@ -17,6 +14,7 @@ const handler = (event: _ZoteroTypes.Reader.EventParams<"renderTextSelectionPopu
   doc.querySelector<HTMLElement>(".selection-popup")?.style.setProperty("max-width", "none");
 
   const expression = params.annotation.text.trim();
+  if (!expression) return;
 
   const readerWindow = reader?._iframeWindow?.[0];
   const selection = readerWindow?.getSelection?.();
@@ -32,17 +30,12 @@ const handler = (event: _ZoteroTypes.Reader.EventParams<"renderTextSelectionPopu
   container.append(style);
   const root = doc.createElement("div");
   root.className = "flex min-h-0 flex-1 flex-col";
-  const dispose = mountRoot(
-    root,
-    <ServicesProvider services={services}>
-      <LookupPanel request={request} />
-    </ServicesProvider>,
-    () => mountedPopups.delete(dispose),
-  );
   container.append(root);
-
   append(container);
 
+  const dispose = mountRoot(root, <LookupPanel request={request} />, () =>
+    mountedPopups.delete(dispose),
+  );
   mountedPopups.add(dispose);
 };
 

@@ -2,24 +2,19 @@ import { t } from "@common/i18n";
 import type { IFileService } from "@common/services";
 
 export class BrowserFileService implements IFileService {
-  constructor(private readonly getDocument: () => Document = () => document) {}
-
   read(extension: string, signal?: AbortSignal): Promise<string> {
     signal?.throwIfAborted();
-    const doc = this.getDocument();
-    const input = doc.createElement("input");
+    const input = document.createElement("input");
     input.type = "file";
     input.accept = extension ? `.${extension}` : "";
     input.hidden = true;
-    doc.body.append(input);
+    document.body.append(input);
 
-    let abort: () => void;
+    const cleanup = new AbortController();
     return new Promise<File>((resolve, reject) => {
-      abort = () => reject(signal?.reason);
-      signal?.addEventListener("abort", abort, { once: true });
-      input.addEventListener("cancel", () => reject(new Error(t("file.canceled"))), {
-        once: true,
-      });
+      const opts = { once: true, signal: cleanup.signal };
+      signal?.addEventListener("abort", () => reject(signal.reason), opts);
+      input.addEventListener("cancel", () => reject(new Error(t("file.canceled"))), opts);
       input.addEventListener(
         "change",
         () => {
@@ -27,7 +22,7 @@ export class BrowserFileService implements IFileService {
           if (file) resolve(file);
           else reject(new Error(t("file.canceled")));
         },
-        { once: true },
+        opts,
       );
       input.click();
     })
@@ -37,25 +32,20 @@ export class BrowserFileService implements IFileService {
         return content;
       })
       .finally(() => {
+        cleanup.abort();
         input.remove();
-        signal?.removeEventListener("abort", abort);
       });
   }
 
   async write(filename: string, content: string, signal?: AbortSignal): Promise<void> {
     signal?.throwIfAborted();
-    const doc = this.getDocument();
-    const view = doc.defaultView;
-    if (!view) throw new Error(t("file.unavailable"));
-    const url = view.URL.createObjectURL(
-      new view.Blob([content], { type: "application/octet-stream" }),
-    );
-    const link = doc.createElement("a");
+    const url = URL.createObjectURL(new Blob([content], { type: "application/octet-stream" }));
+    const link = document.createElement("a");
     link.href = url;
     link.download = filename;
-    doc.body.append(link);
+    document.body.append(link);
     link.click();
     link.remove();
-    view.setTimeout(() => view.URL.revokeObjectURL(url), 1000);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 }

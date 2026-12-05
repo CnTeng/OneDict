@@ -14,8 +14,8 @@ export function mountPage(
 
     const root = document.createElement("div");
     if (options?.class) root.className = options.class;
-    render(<ServicesProvider services={createAppServices()}>{content}</ServicesProvider>, root);
     document.body.append(root);
+    render(<ServicesProvider services={createAppServices()}>{content}</ServicesProvider>, root);
 
     window.addEventListener(
       "pagehide",
