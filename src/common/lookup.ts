@@ -52,6 +52,8 @@ export type Pronunciation = z.output<typeof pronunciationSchema>;
 export type Metadata = z.output<typeof metadataSchema>;
 export type WordEntry = z.output<typeof wordEntrySchema>;
 
+export type AiExplainMode = "language" | "domain";
+
 export const lookupRequestSchema = z.object({
   text: z.string().min(1),
   context: contextSchema.optional(),

@@ -1,5 +1,12 @@
 import type { AiConfig, AnkiConfig, ConfigBackup, WebdavConfig } from "./config";
-import type { LookupRequest, Pronunciation, TextEntry, WordEntry, WordLookupTask } from "./lookup";
+import type {
+  AiExplainMode,
+  LookupRequest,
+  Pronunciation,
+  TextEntry,
+  WordEntry,
+  WordLookupTask,
+} from "./lookup";
 
 export type StorageValue = string | number | boolean | object | null;
 
@@ -36,13 +43,15 @@ export interface IConfigService {
   restoreBackup(backup: ConfigBackup): Promise<void>;
 }
 
+export interface AiExplainOptions {
+  mode?: AiExplainMode;
+  signal?: AbortSignal;
+  onContent?: (content: string) => void;
+}
+
 export interface IAiService {
   testConnection(config: AiConfig, signal?: AbortSignal): Promise<void>;
-  explain(
-    request: LookupRequest,
-    signal?: AbortSignal,
-    onContent?: (content: string) => void,
-  ): Promise<TextEntry>;
+  explain(request: LookupRequest, options?: AiExplainOptions): Promise<TextEntry>;
   listModels(config: AiConfig, signal?: AbortSignal): Promise<string[]>;
 }
 

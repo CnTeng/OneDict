@@ -1,13 +1,29 @@
 import { t } from "@common/i18n";
+import type { AiExplainMode } from "@common/lookup";
 import { useServices } from "@views/services";
 import { IconButton } from "@views/ui/button";
 import { Editor } from "@views/ui/editor";
 import { MarkdownContent } from "@views/ui/markdown";
 import { cn } from "cn";
-import { Eye, RefreshCw, Sparkles, SquarePen, TriangleAlert, X } from "lucide-preact";
+import {
+  Eye,
+  GraduationCap,
+  Languages,
+  type LucideIcon,
+  RefreshCw,
+  Sparkles,
+  SquarePen,
+  TriangleAlert,
+  X,
+} from "lucide-preact";
 import { AddButton } from "./add-button";
 import { StatusMessage } from "./status";
 import type { LookupStore } from "./store";
+
+const AI_MODES: readonly { id: AiExplainMode; labelKey: string; icon: LucideIcon }[] = [
+  { id: "language", labelKey: "ai.modeLanguage", icon: Languages },
+  { id: "domain", labelKey: "ai.modeDomain", icon: GraduationCap },
+];
 
 function AiSkeleton() {
   return (
@@ -27,7 +43,7 @@ function AiSkeleton() {
 }
 
 function ExplanationPreview({ store }: { store: LookupStore }) {
-  const { ai } = store;
+  const ai = store.ai.value;
   const streaming = ai.phase.value === "loading";
   const content =
     streaming && ai.streamed.value.trim() ? ai.streamed.value : (ai.draft.value ?? "");
@@ -54,7 +70,8 @@ function ExplanationPreview({ store }: { store: LookupStore }) {
 
 export function TextLookup({ store }: { store: LookupStore }) {
   const { anki } = useServices();
-  const { ai } = store;
+  const mode = store.aiMode.value;
+  const ai = store.ai.value;
   const draft = ai.draft.value;
   const phase = ai.phase.value;
   const error = ai.error.value;
@@ -75,14 +92,35 @@ export function TextLookup({ store }: { store: LookupStore }) {
     >
       {loading && <div aria-hidden="true" class="ai-shimmer h-0.5 w-full shrink-0" />}
       <div class="min-h-0 flex-1 scrollbar-gutter-stable overflow-y-auto px-4 py-3">
-        <div class="mb-3 flex items-center justify-between gap-3">
-          <span
+        <div class="mb-3 flex items-center justify-between gap-2">
+          <div
+            role="radiogroup"
+            aria-label={t("ai.modeLabel")}
             title={t("ai.privacyHint")}
-            class="ai-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium"
+            class="bg-secondary/90 inline-flex shrink-0 items-center rounded-full p-0.5"
           >
-            <Sparkles class={cn("size-3 fill-current", loading && "animate-pulse")} />
-            {generated ? t("ai.generated") : t("ai.explanation")}
-          </span>
+            {AI_MODES.map(({ id, labelKey, icon: ModeIcon }) => {
+              const active = mode === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() => store.selectAiMode(id)}
+                  class={cn(
+                    "focus-visible:ring-ring inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium transition-[background-color,color,transform] outline-none focus-visible:ring-2 active:scale-95",
+                    active
+                      ? "ai-pill shadow-xs"
+                      : "text-muted-foreground hover:text-foreground border border-transparent",
+                  )}
+                >
+                  <ModeIcon class="size-3.5 shrink-0" />
+                  {t(labelKey)}
+                </button>
+              );
+            })}
+          </div>
           <div class="flex shrink-0 items-center gap-0.5">
             {phase !== "idle" && !loading && (
               <IconButton
@@ -105,7 +143,7 @@ export function TextLookup({ store }: { store: LookupStore }) {
                   <EditIcon class="size-4" />
                 </IconButton>
                 <AddButton
-                  key={JSON.stringify([store.request.text, context, draft])}
+                  key={JSON.stringify([store.request.text, mode, context, draft])}
                   disabled={!draft.trim() || loading}
                   onAdd={() =>
                     anki.createTextNote({ text: store.request.text, explanation: draft }, context)
