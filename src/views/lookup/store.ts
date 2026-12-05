@@ -1,6 +1,12 @@
 import { errorMessage } from "@common/error";
 import { t } from "@common/i18n";
-import type { LookupRequest, WordEntry, WordLookupResult, WordLookupSource } from "@common/lookup";
+import type {
+  AiExplainMode,
+  LookupRequest,
+  WordEntry,
+  WordLookupResult,
+  WordLookupSource,
+} from "@common/lookup";
 import type { IAppServices } from "@common/services";
 import { batch, computed, signal } from "@preact/signals";
 import { type LucideIcon, Sparkles } from "lucide-preact";
@@ -79,7 +85,10 @@ class AiLookupState {
   private controller?: AbortController;
   private disposed = false;
 
-  constructor(private readonly store: LookupStore) {}
+  constructor(
+    private readonly store: LookupStore,
+    readonly mode: AiExplainMode,
+  ) {}
 
   async generate() {
     if (this.disposed || (this.controller && !this.controller.signal.aborted)) return;
@@ -92,7 +101,7 @@ class AiLookupState {
     });
 
     try {
-      const entry = await this.store.explain(controller.signal, (content) => {
+      const entry = await this.store.explain(this.mode, controller.signal, (content) => {
         if (this.controller === controller && !controller.signal.aborted) {
           this.streamed.value = content;
         }
@@ -138,26 +147,31 @@ class AiLookupState {
 export class LookupStore {
   readonly results = signal<WordLookupState[]>([]);
   readonly selectedId = signal("");
+  readonly aiMode = signal<AiExplainMode>("language");
   readonly context;
-  readonly ai;
+  private readonly aiStates: Record<AiExplainMode, AiLookupState>;
 
+  readonly ai = computed(() => this.aiStates[this.aiMode.value]);
   readonly isAiSelected = computed(() => this.selectedId.value === AI_SOURCE_ID);
   readonly selectedWord = computed(
     () =>
       this.results.value.find((item) => item.providerId === this.selectedId.value) ??
       this.results.value[0],
   );
-  readonly sourceTabs = computed<SourceTab[]>(() => [
-    {
-      id: AI_SOURCE_ID,
-      label: "AI",
-      icon: Sparkles,
-      iconClass: this.ai.status.value === "pending" ? "fill-current animate-pulse" : "fill-current",
-      state: this.ai.status.value,
-      statusLabel: t(AI_STATUS_KEYS[this.ai.status.value]),
-    },
-    ...this.results.value.map(toSourceTab),
-  ]);
+  readonly sourceTabs = computed<SourceTab[]>(() => {
+    const aiStatus = this.ai.value.status.value;
+    return [
+      {
+        id: AI_SOURCE_ID,
+        label: "AI",
+        icon: Sparkles,
+        iconClass: aiStatus === "pending" ? "fill-current animate-pulse" : "fill-current",
+        state: aiStatus,
+        statusLabel: t(AI_STATUS_KEYS[aiStatus]),
+      },
+      ...this.results.value.map(toSourceTab),
+    ];
+  });
 
   private manualSelection = false;
   private disposed = false;
@@ -167,7 +181,10 @@ export class LookupStore {
     private readonly services: Pick<IAppServices, "dictionary" | "ai">,
   ) {
     this.context = signal(request.context?.context ?? "");
-    this.ai = new AiLookupState(this);
+    this.aiStates = {
+      language: new AiLookupState(this, "language"),
+      domain: new AiLookupState(this, "domain"),
+    };
 
     const tasks = services.dictionary.lookup(request);
     this.results.value = tasks.map(({ providerId, providerName, providerIconUrl }) => ({
@@ -186,25 +203,34 @@ export class LookupStore {
   select(id: string) {
     this.manualSelection = true;
     this.selectedId.value = id;
-    if (id === AI_SOURCE_ID && this.ai.phase.peek() === "idle") {
-      void this.ai.generate();
+    if (id === AI_SOURCE_ID && this.ai.peek().phase.peek() === "idle") {
+      void this.ai.peek().generate();
     }
   }
 
-  explain(signal: AbortSignal, onContent: (content: string) => void) {
+  selectAiMode(mode: AiExplainMode) {
+    if (this.aiMode.peek() === mode) return;
+    this.aiMode.value = mode;
+    const state = this.aiStates[mode];
+    if (state.phase.peek() === "idle") {
+      void state.generate();
+    }
+  }
+
+  explain(mode: AiExplainMode, signal: AbortSignal, onContent: (content: string) => void) {
     return this.services.ai.explain(
       {
         text: this.request.text,
         context: { context: this.context.peek(), lang: this.request.context?.lang ?? "" },
       },
-      signal,
-      onContent,
+      { mode, signal, onContent },
     );
   }
 
   dispose() {
     this.disposed = true;
-    this.ai.dispose();
+    this.aiStates.language.dispose();
+    this.aiStates.domain.dispose();
   }
 
   private applyResult(providerId: string, result: WordLookupResult) {

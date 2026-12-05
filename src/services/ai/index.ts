@@ -1,7 +1,7 @@
 import type { AiConfig } from "@common/config";
 import { t } from "@common/i18n";
-import type { LookupRequest, TextEntry } from "@common/lookup";
-import type { IAiConfigService, IAiService } from "@common/services";
+import type { AiExplainMode, LookupRequest, TextEntry } from "@common/lookup";
+import type { AiExplainOptions, IAiConfigService, IAiService } from "@common/services";
 import OpenAI from "openai";
 import { explanationPrompt } from "./prompt";
 import { REQUEST_TIMEOUT, readExplanation } from "./stream";
@@ -13,29 +13,28 @@ export class AiService implements IAiService {
   ) {}
 
   testConnection(config: AiConfig, signal?: AbortSignal): Promise<void> {
-    return this.complete(config, 'Explain the word "hello" in one short sentence.', signal).then(
-      () => undefined,
-    );
+    return this.complete(config, 'Explain the word "hello" in one short sentence.', {
+      signal,
+    }).then(() => undefined);
   }
 
   async explain(
     { text, context }: LookupRequest,
-    signal?: AbortSignal,
-    onContent?: (content: string) => void,
+    { mode = "language", signal, onContent }: AiExplainOptions = {},
   ): Promise<TextEntry> {
-    if (!text.trim()) throw new Error(t("errors.textRequired"));
-    return this.config.get().then((config) =>
-      this.complete(
-        config,
-        JSON.stringify({
-          text: text.trim(),
-          context: context?.context.trim() ?? "",
-          language: context?.lang,
-        }),
-        signal,
-        onContent,
-      ).then((explanation) => ({ text: text.trim(), explanation })),
+    const trimmed = text.trim();
+    if (!trimmed) throw new Error(t("errors.textRequired"));
+    const config = await this.config.get();
+    const explanation = await this.complete(
+      config,
+      JSON.stringify({
+        text: trimmed,
+        context: context?.context.trim() ?? "",
+        language: context?.lang,
+      }),
+      { mode, signal, onContent },
     );
+    return { text: trimmed, explanation };
   }
 
   async listModels(config: AiConfig, signal?: AbortSignal): Promise<string[]> {
@@ -83,8 +82,11 @@ export class AiService implements IAiService {
   private async complete(
     config: AiConfig,
     input: string,
-    signal?: AbortSignal,
-    onContent?: (content: string) => void,
+    {
+      mode = "language",
+      signal,
+      onContent,
+    }: { mode?: AiExplainMode; signal?: AbortSignal; onContent?: (content: string) => void } = {},
   ): Promise<string> {
     signal?.throwIfAborted();
     if (!config.model) throw new Error(t("errors.aiModel"));
@@ -94,7 +96,7 @@ export class AiService implements IAiService {
         messages: [
           {
             role: "system",
-            content: explanationPrompt(config.responseLanguage || "Chinese"),
+            content: explanationPrompt(config.responseLanguage || "Chinese", mode),
           },
           { role: "user", content: input },
         ],
