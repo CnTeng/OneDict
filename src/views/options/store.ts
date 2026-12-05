@@ -119,12 +119,12 @@ export class SettingsStore<T extends Record<string, unknown>> {
     this.busy.value = undefined;
   }
 
-  async runAction<R>(
+  runAction<R>(
     action: SettingsAction,
     operation: (signal: AbortSignal) => Promise<R>,
     messages: ActionMessages<R>,
   ) {
-    if (this.disposed || this.current) return;
+    if (this.disposed || this.current) return Promise.resolve();
     const request = { action, controller: new AbortController() };
     const { signal } = request.controller;
     this.current = request;
@@ -133,22 +133,23 @@ export class SettingsStore<T extends Record<string, unknown>> {
       this.showStatus("info", messages.pending);
     });
 
-    try {
-      const result = await operation(signal);
-      if (this.disposed || signal.aborted) return;
-      messages.onSuccess?.(result);
-      this.showStatus(
-        "success",
-        typeof messages.success === "string" ? messages.success : messages.success(result),
-      );
-    } catch (error: unknown) {
-      if (!this.disposed && !signal.aborted) this.showStatus("error", errorMessage(error));
-    } finally {
-      if (this.current === request) {
+    return operation(signal)
+      .then((result) => {
+        if (this.disposed || signal.aborted) return;
+        messages.onSuccess?.(result);
+        this.showStatus(
+          "success",
+          typeof messages.success === "string" ? messages.success : messages.success(result),
+        );
+      })
+      .catch((error: unknown) => {
+        if (!this.disposed && !signal.aborted) this.showStatus("error", errorMessage(error));
+      })
+      .finally(() => {
+        if (this.current !== request) return;
         this.current = undefined;
         if (!this.disposed && !signal.aborted) this.busy.value = undefined;
-      }
-    }
+      });
   }
 
   dispose() {

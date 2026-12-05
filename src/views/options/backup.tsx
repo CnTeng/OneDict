@@ -35,30 +35,31 @@ export function BackupSettings() {
     }
   };
 
-  const runAction = async <R,>(
+  const runAction = <R,>(
     action: BackupAction,
     operation: (signal: AbortSignal) => Promise<R>,
     messages: { pending: string; success: string; onSuccess?: (result: R) => void },
   ) => {
-    if (controllerRef.current) return;
+    if (controllerRef.current) return Promise.resolve();
     const controller = new AbortController();
     controllerRef.current = controller;
     setBusy(action);
     showStatus("info", messages.pending);
 
-    try {
-      const result = await operation(controller.signal);
-      if (controller.signal.aborted) return;
-      messages.onSuccess?.(result);
-      showStatus("success", messages.success);
-    } catch (error: unknown) {
-      if (!controller.signal.aborted) showStatus("error", errorMessage(error));
-    } finally {
-      if (controllerRef.current === controller) {
+    return operation(controller.signal)
+      .then((result) => {
+        if (controller.signal.aborted) return;
+        messages.onSuccess?.(result);
+        showStatus("success", messages.success);
+      })
+      .catch((error: unknown) => {
+        if (!controller.signal.aborted) showStatus("error", errorMessage(error));
+      })
+      .finally(() => {
+        if (controllerRef.current !== controller) return;
         controllerRef.current = null;
         if (!controller.signal.aborted) setBusy(undefined);
-      }
-    }
+      });
   };
 
   return (
