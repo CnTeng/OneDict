@@ -12,7 +12,6 @@ type AnkiAction =
   | "modelFieldReposition"
   | "modelNames"
   | "modelStyling"
-  | "modelTemplateRename"
   | "modelTemplates"
   | "storeMediaFile"
   | "updateModelStyling"
