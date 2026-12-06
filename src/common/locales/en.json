@@ -89,7 +89,11 @@
     "checking": "Checking...",
     "unreachable": "Server unreachable",
     "deckCount": "{{count}} decks",
-    "openDashboard": "Open Dashboard"
+    "openDashboard": "Open Dashboard",
+    "modeServer": "OneDict Server",
+    "modeLocal": "AnkiConnect",
+    "localHint": "Connect to local Anki desktop via the AnkiConnect add-on.",
+    "localConnected": "Connected to local AnkiConnect."
   },
   "anki": {
     "description": "Connect to Anki and choose a deck.",
@@ -117,6 +121,7 @@
     "memoryMature": "Mastered · {{days}}d",
     "memorySuspended": "Suspended",
     "memoryLapses": "{{count}} lapses",
+    "memoryLookups": "Looked up {{count}}×",
     "missingFields": "{{model}} is missing required fields. Please run Setup Template.",
     "templateOutdated": "{{model}} template is out of date. Please run Setup Template.",
     "cardTypesOutdated": "{{model}} card types are out of date. Please run Setup Template.",

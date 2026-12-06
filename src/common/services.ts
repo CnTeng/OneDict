@@ -1,4 +1,4 @@
-import type { WordMemory } from "./anki";
+import type { WordMemorySnapshot } from "./anki";
 import type { AiConfig, AnkiConfig, ServerConfig } from "./config";
 import type {
   AiExplainMode,
@@ -56,7 +56,8 @@ export interface IAudioService {
 export interface IAnkiService {
   createWordNote(entry: WordEntry, context?: string): Promise<void>;
   createTextNote(entry: TextEntry, context?: string): Promise<void>;
-  getWordMemory(word: string, signal?: AbortSignal): Promise<WordMemory[]>;
+  getWordMemory(word: string, signal?: AbortSignal): Promise<WordMemorySnapshot>;
+  recordLookup(word: string, context?: string): Promise<number>;
   getDecks(config?: AnkiConfig, signal?: AbortSignal): Promise<string[]>;
   syncTemplate(config?: AnkiConfig, signal?: AbortSignal): Promise<void>;
 }

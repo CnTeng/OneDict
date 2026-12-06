@@ -1,4 +1,4 @@
-import type { AnkiCardAssets, AnkiModel, AnkiNote, WordMemory } from "@common/anki";
+import type { AnkiCardAssets, AnkiModel, AnkiNote, WordMemorySnapshot } from "@common/anki";
 import * as z from "zod";
 import { checkModel, syncModel } from "./model";
 import { createAnkiRequest } from "./request";
@@ -28,8 +28,12 @@ export function createConnectTransport(connectUrl: string): AnkiTransport {
       await request("addNote", noteIdSchema, { note });
     },
 
-    async getWordMemory(): Promise<WordMemory[]> {
-      return [];
+    async getWordMemory(): Promise<WordMemorySnapshot> {
+      return { notes: [], lookupCount: 0 };
+    },
+
+    async recordLookup(): Promise<number> {
+      return 0;
     },
   };
 }

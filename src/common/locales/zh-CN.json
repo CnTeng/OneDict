@@ -89,7 +89,11 @@
     "checking": "检测中…",
     "unreachable": "无法连接服务",
     "deckCount": "{{count}} 个牌组",
-    "openDashboard": "打开控制台"
+    "openDashboard": "打开控制台",
+    "modeServer": "OneDict Server",
+    "modeLocal": "AnkiConnect",
+    "localHint": "通过 AnkiConnect 插件连接本地 Anki 桌面端。",
+    "localConnected": "已连接到本地 AnkiConnect。"
   },
   "anki": {
     "description": "连接 Anki 并选择牌组。",
@@ -117,6 +121,7 @@
     "memoryMature": "已掌握 · {{days}}天",
     "memorySuspended": "已暂停",
     "memoryLapses": "遗忘 {{count}} 次",
+    "memoryLookups": "已查 {{count}} 次",
     "missingFields": "{{model}} 缺少必要字段，请运行“设置模板”。",
     "templateOutdated": "{{model}} 模板已过期，请运行“设置模板”。",
     "cardTypesOutdated": "{{model}} 卡片类型已过期，请运行“设置模板”。",

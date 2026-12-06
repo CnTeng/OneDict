@@ -1,4 +1,4 @@
-import type { AnkiCardAssets, WordMemory } from "@common/anki";
+import type { AnkiCardAssets, WordMemorySnapshot } from "@common/anki";
 import type { AnkiConfig, ServerConfig } from "@common/config";
 import { t } from "@common/i18n";
 import type { TextEntry, WordEntry } from "@common/lookup";
@@ -60,12 +60,22 @@ export class AnkiService implements IAnkiService {
     );
   }
 
-  async getWordMemory(word: string, signal?: AbortSignal): Promise<WordMemory[]> {
+  async getWordMemory(word: string, signal?: AbortSignal): Promise<WordMemorySnapshot> {
     try {
       const { transport } = await this.resolveTransport();
       return await transport.getWordMemory(word, signal);
     } catch {
-      return [];
+      return { notes: [], lookupCount: 0 };
+    }
+  }
+
+  async recordLookup(word: string, context?: string): Promise<number> {
+    try {
+      const { transport } = await this.resolveTransport();
+      return await transport.recordLookup(word, context);
+    } catch {
+      // Never block or surface errors for background lookup history.
+      return 0;
     }
   }
 

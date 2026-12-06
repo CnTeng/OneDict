@@ -45,3 +45,8 @@ export interface WordMemory {
   hasContextField: boolean;
   context?: string;
 }
+
+export interface WordMemorySnapshot {
+  notes: WordMemory[];
+  lookupCount: number;
+}
