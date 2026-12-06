@@ -289,58 +289,62 @@ export function ServerSettings({
           </div>
 
           {mode === "server" ? (
-            <SettingsRow
-              label={t("server.url")}
-              htmlFor="onedict-server-url"
-              description={t("server.statusDisconnected")}
-            >
-              <div class="flex items-center gap-2">
-                <Input
-                  id="onedict-server-url"
-                  name="url"
-                  type="url"
-                  required
-                  value={config.url}
-                  placeholder={defaults.url}
-                  onInput={(event) => store.change({ url: event.currentTarget.value })}
-                />
-                <Button
-                  loading={busy === "connect"}
-                  disabled={Boolean(busy) || !config.url.trim()}
-                  onClick={() => void connectServer()}
-                >
-                  <LogIn class="size-4" />
-                  <span>{t("server.connect")}</span>
-                </Button>
-              </div>
-            </SettingsRow>
-          ) : (
-            <div class="space-y-3">
+            <div class="bg-secondary rounded-2xl">
               <SettingsRow
-                label={t("anki.connectUrl")}
-                htmlFor="anki-connect-url"
-                description={t("server.localHint")}
+                label={t("server.url")}
+                htmlFor="onedict-server-url"
+                description={t("server.statusDisconnected")}
               >
                 <div class="flex items-center gap-2">
                   <Input
-                    id="anki-connect-url"
-                    name="connectUrl"
+                    id="onedict-server-url"
+                    name="url"
                     type="url"
                     required
-                    value={connectUrl}
-                    placeholder={ankiDefaults.connectUrl}
-                    onInput={(event) => setConnectUrl(event.currentTarget.value)}
+                    value={config.url}
+                    placeholder={defaults.url}
+                    onInput={(event) => store.change({ url: event.currentTarget.value })}
                   />
                   <Button
                     loading={busy === "connect"}
-                    disabled={Boolean(busy) || !connectUrl.trim()}
-                    onClick={() => void connectLocal()}
+                    disabled={Boolean(busy) || !config.url.trim()}
+                    onClick={() => void connectServer()}
                   >
                     <LogIn class="size-4" />
                     <span>{t("server.connect")}</span>
                   </Button>
                 </div>
               </SettingsRow>
+            </div>
+          ) : (
+            <div class="space-y-3">
+              <div class="bg-secondary rounded-2xl">
+                <SettingsRow
+                  label={t("anki.connectUrl")}
+                  htmlFor="anki-connect-url"
+                  description={t("server.localHint")}
+                >
+                  <div class="flex items-center gap-2">
+                    <Input
+                      id="anki-connect-url"
+                      name="connectUrl"
+                      type="url"
+                      required
+                      value={connectUrl}
+                      placeholder={ankiDefaults.connectUrl}
+                      onInput={(event) => setConnectUrl(event.currentTarget.value)}
+                    />
+                    <Button
+                      loading={busy === "connect"}
+                      disabled={Boolean(busy) || !connectUrl.trim()}
+                      onClick={() => void connectLocal()}
+                    >
+                      <LogIn class="size-4" />
+                      <span>{t("server.connect")}</span>
+                    </Button>
+                  </div>
+                </SettingsRow>
+              </div>
               {typeof deckCount === "number" && (
                 <div class="text-muted-foreground flex items-center gap-2 text-xs">
                   <span class="bg-success/12 text-success ring-success/20 inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-medium ring-1 ring-inset">

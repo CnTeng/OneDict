@@ -61,12 +61,25 @@ export function SettingsRow({
   description?: string;
   children: ComponentChildren;
 }) {
+  if (htmlFor) {
+    return (
+      <div class="space-y-2 p-4">
+        <div class="space-y-0.5">
+          <label class="text-foreground block text-sm font-medium" for={htmlFor}>
+            {label}
+          </label>
+          {description && (
+            <p class="text-muted-foreground text-xs leading-relaxed">{description}</p>
+          )}
+        </div>
+        <div class="min-w-0">{children}</div>
+      </div>
+    );
+  }
   return (
-    <div class="grid gap-3 p-4 sm:grid-cols-[minmax(0,1fr)_minmax(200px,280px)] sm:items-center">
-      <div class="min-w-0 space-y-1">
-        <label class="text-foreground text-sm font-medium" for={htmlFor}>
-          {label}
-        </label>
+    <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 px-4 py-3">
+      <div class="min-w-0 space-y-0.5">
+        <span class="text-foreground text-sm font-medium">{label}</span>
         {description && <p class="text-muted-foreground text-xs leading-relaxed">{description}</p>}
       </div>
       <div class="min-w-0">{children}</div>
