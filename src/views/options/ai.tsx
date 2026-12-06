@@ -3,6 +3,7 @@ import { t } from "@common/i18n";
 import { useServices } from "@views/services";
 import { Input } from "@views/ui/input";
 import { Select } from "@views/ui/select";
+import { Eye, EyeOff } from "lucide-preact";
 import { useEffect, useState } from "preact/hooks";
 import { SettingsPage, SettingsRow } from "./form";
 import { useSettingsStore } from "./store";
@@ -24,6 +25,7 @@ export function AiSettings({ onDirtyChange }: { onDirtyChange?: (dirty: boolean)
   const [models, setModels] = useState<string[]>([]);
   const [loadingModels, setLoadingModels] = useState(false);
   const [reloadTick, setReloadTick] = useState(0);
+  const [showApiKey, setShowApiKey] = useState(false);
 
   useEffect(() => {
     const parsed = aiConfigSchema.safeParse(config);
@@ -59,6 +61,17 @@ export function AiSettings({ onDirtyChange }: { onDirtyChange?: (dirty: boolean)
     };
   }, [config.baseUrl, config.apiKey, reloadTick, aiService]);
 
+  const apiKeyProps = {
+    id: "ai-key",
+    name: "apiKey",
+    value: config.apiKey,
+    autocomplete: "off",
+    spellcheck: false,
+    class: "pr-10",
+    onInput: (event: Event & { currentTarget: HTMLInputElement }) =>
+      store.change({ apiKey: event.currentTarget.value }),
+  };
+
   return (
     <SettingsPage
       title="AI"
@@ -77,15 +90,21 @@ export function AiSettings({ onDirtyChange }: { onDirtyChange?: (dirty: boolean)
         />
       </SettingsRow>
       <SettingsRow label={t("ai.apiKey")} htmlFor="ai-key" description={t("ai.apiKeyHint")}>
-        <Input
-          id="ai-key"
-          name="apiKey"
-          type="password"
-          value={config.apiKey}
-          autocomplete="off"
-          spellcheck={false}
-          onInput={(event) => store.change({ apiKey: event.currentTarget.value })}
-        />
+        <div class="relative w-full">
+          {showApiKey ? (
+            <Input type="text" {...apiKeyProps} />
+          ) : (
+            <Input type="password" {...apiKeyProps} />
+          )}
+          <button
+            type="button"
+            onClick={() => setShowApiKey((v) => !v)}
+            class="text-muted-foreground hover:text-foreground focus-visible:ring-ring absolute top-1/2 right-2.5 flex size-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full transition-colors outline-none focus-visible:ring-2"
+            aria-label={showApiKey ? "Hide API key" : "Show API key"}
+          >
+            {showApiKey ? <EyeOff class="size-4" /> : <Eye class="size-4" />}
+          </button>
+        </div>
       </SettingsRow>
       <SettingsRow label={t("ai.model")} htmlFor="ai-model" description={t("ai.modelHint")}>
         <Select

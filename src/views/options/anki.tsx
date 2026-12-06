@@ -2,7 +2,6 @@ import { type ServerConfig, ankiConfigSchema } from "@common/config";
 import { t } from "@common/i18n";
 import { useServices } from "@views/services";
 import { Button } from "@views/ui/button";
-import { Input } from "@views/ui/input";
 import { Select } from "@views/ui/select";
 import { useEffect, useState } from "preact/hooks";
 import { SettingsPage, SettingsRow } from "./form";
@@ -17,7 +16,6 @@ export function AnkiSettings({ onDirtyChange }: { onDirtyChange?: (dirty: boolea
   const [loadingDecks, setLoadingDecks] = useState(false);
   const [reloadTick, setReloadTick] = useState(0);
   const [server, setServer] = useState<ServerConfig | null>(null);
-  const defaults = ankiConfigSchema.parse(undefined);
   const connectedToServer = Boolean(server?.url && server?.token);
 
   useEffect(() => {
@@ -58,7 +56,7 @@ export function AnkiSettings({ onDirtyChange }: { onDirtyChange?: (dirty: boolea
       );
     };
 
-    const timer = setTimeout(load, connectedToServer || reloadTick > 0 ? 0 : 400);
+    const timer = setTimeout(load, connectedToServer || reloadTick > 0 ? 0 : 150);
     const onVisible = () => {
       if (document.visibilityState === "visible") load();
     };
@@ -106,19 +104,6 @@ export function AnkiSettings({ onDirtyChange }: { onDirtyChange?: (dirty: boolea
         </Button>
       }
     >
-      {!connectedToServer && (
-        <SettingsRow label={t("anki.connectUrl")} htmlFor="anki-url">
-          <Input
-            id="anki-url"
-            name="connectUrl"
-            type="url"
-            required
-            value={config.connectUrl}
-            placeholder={defaults.connectUrl}
-            onInput={(event) => store.change({ connectUrl: event.currentTarget.value })}
-          />
-        </SettingsRow>
-      )}
       <SettingsRow label={t("anki.deck")} htmlFor="anki-deck" description={t("anki.deckHint")}>
         <Select
           id="anki-deck"

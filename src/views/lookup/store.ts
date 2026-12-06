@@ -181,6 +181,7 @@ export class LookupStore {
   });
 
   readonly memory = signal<WordMemory[]>([]);
+  readonly lookupCount = signal(0);
 
   private manualSelection = false;
   private disposed = false;
@@ -213,6 +214,11 @@ export class LookupStore {
 
     if (request.text.trim().length > 0 && request.text.trim().length <= 64) {
       void this.refreshMemory();
+      void services.anki.recordLookup(request.text, request.context?.context).then((count) => {
+        if (!this.disposed && count > this.lookupCount.peek()) {
+          this.lookupCount.value = count;
+        }
+      });
     }
   }
 
@@ -223,7 +229,10 @@ export class LookupStore {
     return this.services.anki.getWordMemory(this.request.text, controller.signal).then(
       (result) => {
         if (!this.disposed && !controller.signal.aborted) {
-          this.memory.value = result;
+          batch(() => {
+            this.memory.value = result.notes;
+            this.lookupCount.value = Math.max(this.lookupCount.peek(), result.lookupCount);
+          });
         }
       },
       () => undefined,

@@ -5,7 +5,7 @@ import { WordMetadata } from "@views/card/metadata";
 import { useServices } from "@views/services";
 import { Editor } from "@views/ui/editor";
 import { cn } from "cn";
-import { BookCheck, LoaderCircle, Sparkles } from "lucide-preact";
+import { BookCheck, History, LoaderCircle, Sparkles } from "lucide-preact";
 import { useEffect, useId, useMemo, useRef } from "preact/hooks";
 import { StatusMessage } from "./status";
 import { AI_SOURCE_ID, LookupStore, type SourceTab } from "./store";
@@ -78,8 +78,20 @@ function SourceTabs({
   );
 }
 
-function MemoryBadge({ notes }: { notes: WordMemory[] }) {
-  if (notes.length === 0) return null;
+function MemoryBadge({ notes, lookupCount }: { notes: WordMemory[]; lookupCount: number }) {
+  if (notes.length === 0) {
+    if (lookupCount < 2) return null;
+    const label = t("anki.memoryLookups", { count: lookupCount });
+    return (
+      <span
+        title={label}
+        class="bg-muted text-muted-foreground ring-border/60 inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium tabular-nums ring-1 ring-inset"
+      >
+        <History class="size-3 shrink-0 stroke-[2]" />
+        <span>{label}</span>
+      </span>
+    );
+  }
   const best = notes[0];
   const maxLapses = Math.max(...notes.map((n) => n.lapses));
 
@@ -160,7 +172,7 @@ export function LookupPanel({ request }: { request?: LookupRequest }) {
           <h2 class="text-foreground min-w-0 truncate text-lg leading-tight font-medium tracking-tight">
             {store.request.text}
           </h2>
-          <MemoryBadge notes={store.memory.value} />
+          <MemoryBadge notes={store.memory.value} lookupCount={store.lookupCount.value} />
         </div>
         {metadata && (
           <WordMetadata

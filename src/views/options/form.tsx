@@ -1,14 +1,14 @@
 import { t } from "@common/i18n";
 import { Button } from "@views/ui/button";
 import { cn } from "cn";
-import { CircleCheck, Info, PlugZap, RotateCcw, Save, TriangleAlert } from "lucide-preact";
+import { CircleCheck, Info, PlugZap, RotateCcw, Save, TriangleAlert, X } from "lucide-preact";
 import type { ComponentChildren } from "preact";
 import type { SettingsStatus, SettingsStore } from "./store";
 
 const statusClasses: Record<SettingsStatus["level"], string> = {
-  success: cn("border-success/35 bg-success/12 text-success"),
-  error: cn("border-destructive/35 bg-destructive/12 text-destructive"),
-  info: cn("border-info/35 bg-info/12 text-info"),
+  success: cn("border-success/35 text-success"),
+  error: cn("border-destructive/35 text-destructive"),
+  info: cn("border-border text-foreground"),
 };
 
 const statusIcons = {
@@ -17,19 +17,35 @@ const statusIcons = {
   info: Info,
 };
 
-export function SettingsNotice({ status }: { status?: SettingsStatus }) {
+export function SettingsNotice({
+  status,
+  onDismiss,
+}: {
+  status?: SettingsStatus;
+  onDismiss?: () => void;
+}) {
   if (!status) return null;
   const Icon = statusIcons[status.level];
   return (
     <div
       role={status.level === "error" ? "alert" : "status"}
       class={cn(
-        "flex items-start gap-2 rounded-2xl border px-3.5 py-2.5 text-sm",
+        "bg-background/95 fixed bottom-5 left-1/2 z-50 flex max-w-[min(92vw,28rem)] -translate-x-1/2 items-center gap-2.5 rounded-2xl border px-4 py-2.5 text-sm shadow-lg backdrop-blur-md",
         statusClasses[status.level],
       )}
     >
-      <Icon class="mt-0.5 shrink-0" size={16} />
-      <span>{status.message}</span>
+      <Icon class="size-4 shrink-0" />
+      <span class="text-foreground min-w-0 leading-snug">{status.message}</span>
+      {onDismiss && (
+        <button
+          type="button"
+          onClick={onDismiss}
+          aria-label="Dismiss"
+          class="text-muted-foreground hover:text-foreground -mr-1 ml-0.5 flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors"
+        >
+          <X class="size-3.5" />
+        </button>
+      )}
     </div>
   );
 }
@@ -107,19 +123,14 @@ export function SettingsPage<T extends Record<string, unknown>>({
     return <p class="text-muted-foreground text-sm">{t("settings.loading", { title })}</p>;
   }
 
-  const noticeStatus: SettingsStatus | undefined = loadError
-    ? { level: "error", message: t("settings.loadFailed", { title, error: loadError }) }
-    : dirty
-      ? {
-          level: status?.level ?? "info",
-          message: [status?.message, t("settings.dirty")].filter(Boolean).join(" "),
-        }
-      : status;
-
   return (
     <SettingsLayout title={title} description={description}>
-      <SettingsNotice status={noticeStatus} />
-      {!loadError && (
+      <SettingsNotice status={status} onDismiss={() => store.clearStatus()} />
+      {loadError ? (
+        <p role="alert" class="text-destructive text-sm">
+          {t("settings.loadFailed", { title, error: loadError })}
+        </p>
+      ) : (
         <form
           aria-label={title}
           class="space-y-4"
@@ -161,7 +172,7 @@ export function SettingsPage<T extends Record<string, unknown>>({
                 type="submit"
                 variant="success"
                 size="icon"
-                label={t("settings.save")}
+                label={dirty ? t("settings.dirty") : t("settings.save")}
                 loading={busy === "save"}
                 disabled={Boolean(busy) || !dirty}
               >

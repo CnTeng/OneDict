@@ -155,3 +155,23 @@ export async function serverPutSettings(
   });
   return res.updated_at;
 }
+
+const recordLookupResponseSchema = z.object({
+  word: z.string(),
+  count: z.number(),
+});
+
+export async function serverRecordLookup(
+  config: ServerConfig,
+  word: string,
+  context = "",
+): Promise<number> {
+  const cleanWord = word.trim();
+  if (!cleanWord || !config.url.trim() || !config.token.trim()) return 0;
+  const request = createServerClient(config);
+  const res = await request("v1/lookups", recordLookupResponseSchema, {
+    method: "post",
+    json: { word: cleanWord, context: context.trim() },
+  });
+  return res.count;
+}

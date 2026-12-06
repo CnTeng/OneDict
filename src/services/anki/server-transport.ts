@@ -1,7 +1,7 @@
-import type { AnkiCardAssets, AnkiModel, AnkiNote, WordMemory } from "@common/anki";
+import type { AnkiCardAssets, AnkiModel, AnkiNote, WordMemorySnapshot } from "@common/anki";
 import type { ServerConfig } from "@common/config";
 import { t } from "@common/i18n";
-import { createServerClient } from "@services/server/client";
+import { createServerClient, serverRecordLookup } from "@services/server/client";
 import ky from "ky";
 import * as z from "zod";
 import { createTextModel, createWordModel } from "./builtin";
@@ -50,6 +50,7 @@ const memoryNoteSchema = z.object({
 const memoryResponseSchema = z.object({
   found: z.boolean(),
   notes: z.array(memoryNoteSchema),
+  lookup_count: z.number().optional(),
 });
 
 type ServerNotetype = z.output<typeof notetypeSchema>;
@@ -106,25 +107,31 @@ function extractNoteDefinitionText(raw?: string): string {
 }
 
 export function createServerTransport(config: ServerConfig): AnkiTransport {
-  const getWordMemory = async (word: string, signal?: AbortSignal): Promise<WordMemory[]> => {
+  const getWordMemory = async (word: string, signal?: AbortSignal): Promise<WordMemorySnapshot> => {
     const trimmed = word.trim();
-    if (!trimmed || !config.url.trim() || !config.token.trim()) return [];
+    if (!trimmed || !config.url.trim() || !config.token.trim()) {
+      return { notes: [], lookupCount: 0 };
+    }
     const request = createServerClient(config, signal);
     const res = await request(
       `v1/memory?word=${encodeURIComponent(trimmed)}`,
       memoryResponseSchema,
     );
-    if (!res.found) return [];
-    return res.notes.map((item) => ({
-      noteId: item.note_id,
-      state: item.state,
-      intervalDays: item.interval_days,
-      reps: item.reps,
-      lapses: item.lapses,
-      definitionText: item.definition_text ?? undefined,
-      hasContextField: item.has_context_field,
-      context: item.context ?? undefined,
-    }));
+    return {
+      notes: res.found
+        ? res.notes.map((item) => ({
+            noteId: item.note_id,
+            state: item.state,
+            intervalDays: item.interval_days,
+            reps: item.reps,
+            lapses: item.lapses,
+            definitionText: item.definition_text ?? undefined,
+            hasContextField: item.has_context_field,
+            context: item.context ?? undefined,
+          }))
+        : [],
+      lookupCount: res.lookup_count ?? 0,
+    };
   };
 
   return {
@@ -182,7 +189,10 @@ export function createServerTransport(config: ServerConfig): AnkiTransport {
       const word = note.fields.word?.trim();
       const incomingDef = extractNoteDefinitionText(note.fields.definition);
       if (word && incomingDef) {
-        const existingNotes = await getWordMemory(word, signal).catch(() => []);
+        const { notes: existingNotes } = await getWordMemory(word, signal).catch(() => ({
+          notes: [],
+          lookupCount: 0,
+        }));
         const matched = existingNotes.find(
           (item) => item.definitionText && normalizeText(item.definitionText) === incomingDef,
         );
@@ -258,5 +268,9 @@ export function createServerTransport(config: ServerConfig): AnkiTransport {
     },
 
     getWordMemory,
+
+    recordLookup(word: string, context?: string): Promise<number> {
+      return serverRecordLookup(config, word, context);
+    },
   };
 }

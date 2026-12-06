@@ -1,13 +1,24 @@
-import { serverConfigSchema } from "@common/config";
+import { ankiConfigSchema, serverConfigSchema } from "@common/config";
 import { t } from "@common/i18n";
 import { serverPollConnect, serverStartConnect } from "@services/server/client";
 import { useServices } from "@views/services";
 import { Button } from "@views/ui/button";
 import { Input } from "@views/ui/input";
-import { CircleCheck, ExternalLink, LogIn, LogOut, TriangleAlert } from "lucide-preact";
+import { cn } from "cn";
+import {
+  CircleCheck,
+  Cloud,
+  ExternalLink,
+  Laptop,
+  LogIn,
+  LogOut,
+  TriangleAlert,
+} from "lucide-preact";
 import { useEffect, useState } from "preact/hooks";
-import { SettingsLayout, SettingsRow } from "./form";
+import { SettingsLayout, SettingsNotice, SettingsRow } from "./form";
 import { useSettingsStore } from "./store";
+
+type ConnectionMode = "server" | "local";
 
 function detectClientName(): string {
   if ("Zotero" in globalThis) return "OneDict (Zotero)";
@@ -56,33 +67,60 @@ export function ServerSettings({
   const busy = store.busy.value;
   const status = store.status.value;
   const defaults = serverConfigSchema.parse(undefined);
+  const ankiDefaults = ankiConfigSchema.parse(undefined);
   const connected = Boolean(config.token);
+  const [mode, setMode] = useState<ConnectionMode>("server");
+  const [connectUrl, setConnectUrl] = useState(ankiDefaults.connectUrl);
   const [deckCount, setDeckCount] = useState<number | "loading" | "error" | null>(null);
 
   useEffect(() => {
-    if (!connected) {
+    let active = true;
+    void configService.anki.get().then((anki) => {
+      if (active) setConnectUrl(anki.connectUrl);
+    });
+    return () => {
+      active = false;
+    };
+  }, [configService.anki]);
+
+  useEffect(() => {
+    const checkLocal = !connected && mode === "local" && Boolean(connectUrl.trim());
+    if (!connected && !checkLocal) {
       setDeckCount(null);
       return;
     }
     const controller = new AbortController();
     setDeckCount("loading");
-    void ankiService.getDecks(undefined, controller.signal).then(
-      (decks) => {
-        if (!controller.signal.aborted) setDeckCount(decks.length);
-      },
+    const timer = setTimeout(
       () => {
-        if (!controller.signal.aborted) setDeckCount("error");
+        const query = connected
+          ? ankiService.getDecks(undefined, controller.signal)
+          : configService.anki
+              .get()
+              .then((anki) => ankiService.getDecks({ ...anki, connectUrl }, controller.signal));
+        void query.then(
+          (decks) => {
+            if (!controller.signal.aborted) setDeckCount(decks.length);
+          },
+          () => {
+            if (!controller.signal.aborted) setDeckCount("error");
+          },
+        );
       },
+      connected ? 0 : 300,
     );
-    return () => controller.abort();
-  }, [connected, config.url, config.token, ankiService]);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [connected, mode, config.url, config.token, connectUrl, configService.anki, ankiService]);
 
   const openUrl = (url: string) => {
     if (onOpenLink) onOpenLink(url);
     else globalThis.open?.(url, "_blank", "noopener,noreferrer");
   };
 
-  const connect = () =>
+  const connectServer = () =>
     store.runAction(
       "connect",
       async (signal) => {
@@ -115,6 +153,22 @@ export function ServerSettings({
         pending: t("server.connecting"),
         success: t("server.connected"),
         onSuccess: (next) => store.commit(next),
+      },
+    );
+
+  const connectLocal = () =>
+    store.runAction(
+      "connect",
+      async (signal) => {
+        const currentAnki = await configService.anki.get();
+        const nextAnki = { ...currentAnki, connectUrl: connectUrl.trim() };
+        const decks = await ankiService.getDecks(nextAnki, signal);
+        await configService.anki.set(nextAnki);
+        setDeckCount(decks.length);
+      },
+      {
+        pending: t("anki.connecting"),
+        success: t("server.localConnected"),
       },
     );
 
@@ -201,48 +255,107 @@ export function ServerSettings({
         </div>
       ) : (
         <div class="space-y-4">
-          <SettingsRow
-            label={t("server.url")}
-            htmlFor="onedict-server-url"
-            description={t("server.statusDisconnected")}
+          <div
+            role="tablist"
+            aria-label={t("server.title")}
+            class="bg-secondary inline-flex rounded-full p-1"
           >
-            <div class="flex items-center gap-2">
-              <Input
-                id="onedict-server-url"
-                name="url"
-                type="url"
-                required
-                value={config.url}
-                placeholder={defaults.url}
-                onInput={(event) => store.change({ url: event.currentTarget.value })}
-              />
-              <Button
-                loading={busy === "connect"}
-                disabled={Boolean(busy) || !config.url.trim()}
-                onClick={() => void connect()}
+            {(
+              [
+                { id: "server", label: t("server.modeServer"), icon: Cloud },
+                { id: "local", label: t("server.modeLocal"), icon: Laptop },
+              ] as const
+            ).map(({ id, label, icon: Icon }) => {
+              const active = mode === id;
+              return (
+                <button
+                  key={id}
+                  role="tab"
+                  type="button"
+                  aria-selected={active}
+                  onClick={() => setMode(id)}
+                  class={cn(
+                    "focus-visible:ring-ring inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-[background-color,color] outline-none focus-visible:ring-2",
+                    active
+                      ? "bg-background text-foreground shadow-xs"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  <Icon class="size-3.5" />
+                  <span>{label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {mode === "server" ? (
+            <SettingsRow
+              label={t("server.url")}
+              htmlFor="onedict-server-url"
+              description={t("server.statusDisconnected")}
+            >
+              <div class="flex items-center gap-2">
+                <Input
+                  id="onedict-server-url"
+                  name="url"
+                  type="url"
+                  required
+                  value={config.url}
+                  placeholder={defaults.url}
+                  onInput={(event) => store.change({ url: event.currentTarget.value })}
+                />
+                <Button
+                  loading={busy === "connect"}
+                  disabled={Boolean(busy) || !config.url.trim()}
+                  onClick={() => void connectServer()}
+                >
+                  <LogIn class="size-4" />
+                  <span>{t("server.connect")}</span>
+                </Button>
+              </div>
+            </SettingsRow>
+          ) : (
+            <div class="space-y-3">
+              <SettingsRow
+                label={t("anki.connectUrl")}
+                htmlFor="anki-connect-url"
+                description={t("server.localHint")}
               >
-                <LogIn class="size-4" />
-                <span>{t("server.connect")}</span>
-              </Button>
+                <div class="flex items-center gap-2">
+                  <Input
+                    id="anki-connect-url"
+                    name="connectUrl"
+                    type="url"
+                    required
+                    value={connectUrl}
+                    placeholder={ankiDefaults.connectUrl}
+                    onInput={(event) => setConnectUrl(event.currentTarget.value)}
+                  />
+                  <Button
+                    loading={busy === "connect"}
+                    disabled={Boolean(busy) || !connectUrl.trim()}
+                    onClick={() => void connectLocal()}
+                  >
+                    <LogIn class="size-4" />
+                    <span>{t("server.connect")}</span>
+                  </Button>
+                </div>
+              </SettingsRow>
+              {typeof deckCount === "number" && (
+                <div class="text-muted-foreground flex items-center gap-2 text-xs">
+                  <span class="bg-success/12 text-success ring-success/20 inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-medium ring-1 ring-inset">
+                    <CircleCheck class="size-3 stroke-[2.2]" />
+                    <span>{t("server.online")}</span>
+                  </span>
+                  <span>{t("server.deckCount", { count: deckCount })}</span>
+                </div>
+              )}
             </div>
-          </SettingsRow>
+          )}
         </div>
       )}
 
-      {status && (
-        <p
-          role={status.level === "error" ? "alert" : "status"}
-          class={
-            status.level === "error"
-              ? "text-destructive mt-3 text-sm"
-              : status.level === "success"
-                ? "text-success mt-3 text-sm"
-                : "text-muted-foreground mt-3 text-sm"
-          }
-        >
-          {status.message}
-        </p>
-      )}
+      <SettingsNotice status={status} onDismiss={() => store.clearStatus()} />
     </SettingsLayout>
   );
 }
