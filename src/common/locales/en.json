@@ -108,6 +108,8 @@
     "added": "Added to Anki",
     "adding": "Adding to Anki",
     "add": "Add to Anki",
+    "appendContext": "Append context to existing card",
+    "contextAppended": "Context appended",
     "addFailed": "Failed to add to Anki: {{error}}",
     "memoryInAnki": "In Anki",
     "memoryLearning": "Learning",
