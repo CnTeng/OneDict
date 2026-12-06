@@ -3,8 +3,8 @@ import { t } from "@common/i18n";
 import { useServices } from "@views/services";
 import { Button } from "@views/ui/button";
 import { Input } from "@views/ui/input";
+import { Select } from "@views/ui/select";
 import { useEffect, useState } from "preact/hooks";
-import { FetchedSelect } from "./fetched-select";
 import { SettingsPage, SettingsRow } from "./form";
 import { useSettingsStore } from "./store";
 
@@ -14,6 +14,8 @@ export function AnkiSettings({ onDirtyChange }: { onDirtyChange?: (dirty: boolea
   const config = store.config.value;
   const busy = store.busy.value;
   const [deckOptions, setDeckOptions] = useState<string[]>([]);
+  const [loadingDecks, setLoadingDecks] = useState(false);
+  const [reloadTick, setReloadTick] = useState(0);
   const [server, setServer] = useState<ServerConfig | null>(null);
   const defaults = ankiConfigSchema.parse(undefined);
   const connectedToServer = Boolean(server?.url && server?.token);
@@ -33,16 +35,43 @@ export function AnkiSettings({ onDirtyChange }: { onDirtyChange?: (dirty: boolea
   }, [configService.server]);
 
   useEffect(() => {
-    store.cancel("fetch");
-    setDeckOptions([]);
-  }, [config.connectUrl, server?.url, server?.token, ankiService, store]);
+    if (!connectedToServer && !config.connectUrl.trim()) {
+      setDeckOptions([]);
+      return;
+    }
+    const controller = new AbortController();
+    const load = () => {
+      setLoadingDecks(true);
+      void ankiService.getDecks(config, controller.signal).then(
+        (decks) => {
+          if (!controller.signal.aborted) {
+            setDeckOptions(decks);
+            setLoadingDecks(false);
+          }
+        },
+        () => {
+          if (!controller.signal.aborted) {
+            setDeckOptions([]);
+            setLoadingDecks(false);
+          }
+        },
+      );
+    };
 
-  const refreshDecks = () =>
-    store.runAction("fetch", (signal) => ankiService.getDecks(config, signal), {
-      pending: t("anki.connecting"),
-      success: t("anki.connected"),
-      onSuccess: setDeckOptions,
-    });
+    const timer = setTimeout(load, connectedToServer || reloadTick > 0 ? 0 : 400);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") load();
+    };
+    const onWindowFocus = () => load();
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", onWindowFocus);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("focus", onWindowFocus);
+      controller.abort();
+    };
+  }, [connectedToServer, config.connectUrl, server?.url, server?.token, reloadTick, ankiService]);
 
   const syncTemplate = () =>
     store.runAction("template", (signal) => ankiService.syncTemplate(config, signal), {
@@ -91,17 +120,28 @@ export function AnkiSettings({ onDirtyChange }: { onDirtyChange?: (dirty: boolea
         </SettingsRow>
       )}
       <SettingsRow label={t("anki.deck")} htmlFor="anki-deck" description={t("anki.deckHint")}>
-        <FetchedSelect
+        <Select
           id="anki-deck"
+          name="deck"
           value={config.deck}
-          options={deckOptions}
-          emptyLabel={t("anki.noDeck")}
-          placeholder={t("anki.fetchFirst")}
-          fetchLabel={t("anki.fetchDecks")}
-          loading={busy === "fetch"}
-          onFetch={() => void refreshDecks()}
-          onChange={(deck) => store.change({ deck })}
-        />
+          disabled={loadingDecks && !deckOptions.length}
+          onFocus={() => {
+            if (!deckOptions.length && !loadingDecks) setReloadTick((n) => n + 1);
+          }}
+          onChange={(event) => store.change({ deck: event.currentTarget.value })}
+        >
+          <option value="" selected={!config.deck}>
+            {loadingDecks && !deckOptions.length ? t("anki.connecting") : t("anki.noDeck")}
+          </option>
+          {config.deck && !deckOptions.includes(config.deck) && (
+            <option value={config.deck}>{t("common.current", { value: config.deck })}</option>
+          )}
+          {deckOptions.map((option) => (
+            <option key={option} value={option}>
+              {option}
+            </option>
+          ))}
+        </Select>
       </SettingsRow>
     </SettingsPage>
   );
