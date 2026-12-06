@@ -139,10 +139,18 @@ export function ServerSettings({
         <div class="space-y-4">
           <div class="divide-border bg-secondary divide-y rounded-2xl text-sm">
             <SettingsRow label={t("server.account")}>
-              <div class="flex flex-wrap items-center gap-2">
+              <div class="flex flex-wrap items-center gap-2.5">
+                {config.email && (
+                  <span
+                    aria-hidden="true"
+                    class="bg-primary-container text-primary-container-foreground ring-primary/15 inline-flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold uppercase ring-1 ring-inset"
+                  >
+                    {config.email[0]}
+                  </span>
+                )}
                 <span class="font-medium">{config.email || t("server.statusConnected")}</span>
-                <span class="bg-success/14 text-success inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium">
-                  <CircleCheck class="size-3" />
+                <span class="bg-success/12 text-success ring-success/20 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset">
+                  <CircleCheck class="size-3 stroke-[2.2]" />
                   <span>{t("server.online")}</span>
                 </span>
               </div>
@@ -181,7 +189,11 @@ export function ServerSettings({
               <ExternalLink class="size-4" />
               <span>{t("server.openDashboard")}</span>
             </Button>
-            <Button disabled={Boolean(busy)} onClick={() => void disconnect()}>
+            <Button
+              variant="destructive"
+              disabled={Boolean(busy)}
+              onClick={() => void disconnect()}
+            >
               <LogOut class="size-4" />
               <span>{t("server.disconnect")}</span>
             </Button>
