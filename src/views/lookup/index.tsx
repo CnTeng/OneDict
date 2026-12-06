@@ -97,22 +97,22 @@ function MemoryBadge({ notes }: { notes: WordMemory[] }) {
             : t("anki.memoryInAnki");
 
   const tone = isLeech
-    ? "bg-destructive/12 text-destructive"
+    ? "bg-destructive/12 text-destructive ring-destructive/20"
     : best.state === "mature"
-      ? "bg-success/14 text-success"
+      ? "bg-success/12 text-success ring-success/20"
       : best.state === "young" || best.state === "learning" || best.state === "relearning"
-        ? "bg-primary-container/80 text-primary-container-foreground"
-        : "bg-muted text-muted-foreground";
+        ? "bg-primary-container/80 text-primary-container-foreground ring-primary/15"
+        : "bg-muted text-muted-foreground ring-border/60";
 
   return (
     <span
       title={label}
       class={cn(
-        "inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium",
+        "inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium tabular-nums ring-1 ring-inset",
         tone,
       )}
     >
-      <BookCheck class="size-3 shrink-0" />
+      <BookCheck class="size-3 shrink-0 stroke-[2]" />
       <span>{label}</span>
     </span>
   );
