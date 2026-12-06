@@ -1,5 +1,5 @@
 import { t } from "@common/i18n";
-import { Button } from "@views/ui/button";
+import { Button, IconButton } from "@views/ui/button";
 import { cn } from "cn";
 import { CircleCheck, Info, PlugZap, RotateCcw, Save, TriangleAlert, X } from "lucide-preact";
 import type { ComponentChildren } from "preact";
@@ -37,14 +37,9 @@ export function SettingsNotice({
       <Icon class="size-4 shrink-0" />
       <span class="text-foreground min-w-0 leading-snug">{status.message}</span>
       {onDismiss && (
-        <button
-          type="button"
-          onClick={onDismiss}
-          aria-label="Dismiss"
-          class="text-muted-foreground hover:text-foreground -mr-1 ml-0.5 flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors"
-        >
+        <IconButton label="Dismiss" onClick={onDismiss} class="-mr-1.5 ml-0.5 size-6 shrink-0">
           <X class="size-3.5" />
-        </button>
+        </IconButton>
       )}
     </div>
   );

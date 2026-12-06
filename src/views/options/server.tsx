@@ -275,10 +275,10 @@ export function ServerSettings({
                   aria-selected={active}
                   onClick={() => setMode(id)}
                   class={cn(
-                    "focus-visible:ring-ring inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-[background-color,color] outline-none focus-visible:ring-2",
+                    "focus-visible:ring-ring inline-flex cursor-pointer items-center gap-1.5 rounded-full border-0 px-3.5 py-1.5 text-xs font-medium transition-[background-color,color] outline-none focus-visible:ring-2",
                     active
                       ? "bg-background text-foreground shadow-xs"
-                      : "text-muted-foreground hover:text-foreground",
+                      : "text-muted-foreground hover:text-foreground bg-transparent",
                   )}
                 >
                   <Icon class="size-3.5" />

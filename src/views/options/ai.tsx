@@ -1,6 +1,7 @@
 import { aiConfigSchema } from "@common/config";
 import { t } from "@common/i18n";
 import { useServices } from "@views/services";
+import { IconButton } from "@views/ui/button";
 import { Input } from "@views/ui/input";
 import { Select } from "@views/ui/select";
 import { Eye, EyeOff } from "lucide-preact";
@@ -61,13 +62,14 @@ export function AiSettings({ onDirtyChange }: { onDirtyChange?: (dirty: boolean)
     };
   }, [config.baseUrl, config.apiKey, reloadTick, aiService]);
 
+  const isZotero = "Zotero" in globalThis;
   const apiKeyProps = {
     id: "ai-key",
     name: "apiKey",
     value: config.apiKey,
     autocomplete: "off",
     spellcheck: false,
-    class: "pr-10",
+    class: isZotero ? undefined : "pr-10 [&::-ms-reveal]:hidden",
     onInput: (event: Event & { currentTarget: HTMLInputElement }) =>
       store.change({ apiKey: event.currentTarget.value }),
   };
@@ -90,21 +92,24 @@ export function AiSettings({ onDirtyChange }: { onDirtyChange?: (dirty: boolean)
         />
       </SettingsRow>
       <SettingsRow label={t("ai.apiKey")} htmlFor="ai-key" description={t("ai.apiKeyHint")}>
-        <div class="relative w-full">
-          {showApiKey ? (
-            <Input type="text" {...apiKeyProps} />
-          ) : (
-            <Input type="password" {...apiKeyProps} />
-          )}
-          <button
-            type="button"
-            onClick={() => setShowApiKey((v) => !v)}
-            class="text-muted-foreground hover:text-foreground focus-visible:ring-ring absolute top-1/2 right-2.5 flex size-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full transition-colors outline-none focus-visible:ring-2"
-            aria-label={showApiKey ? "Hide API key" : "Show API key"}
-          >
-            {showApiKey ? <EyeOff class="size-4" /> : <Eye class="size-4" />}
-          </button>
-        </div>
+        {isZotero ? (
+          <Input type="password" {...apiKeyProps} />
+        ) : (
+          <div class="relative w-full">
+            {showApiKey ? (
+              <Input type="text" {...apiKeyProps} />
+            ) : (
+              <Input type="password" {...apiKeyProps} />
+            )}
+            <IconButton
+              label={showApiKey ? "Hide API key" : "Show API key"}
+              onClick={() => setShowApiKey((v) => !v)}
+              class="absolute top-1/2 right-1.5 size-7 -translate-y-1/2"
+            >
+              {showApiKey ? <EyeOff class="size-4" /> : <Eye class="size-4" />}
+            </IconButton>
+          </div>
+        )}
       </SettingsRow>
       <SettingsRow label={t("ai.model")} htmlFor="ai-model" description={t("ai.modelHint")}>
         <Select
