@@ -4,7 +4,6 @@ import { useServices } from "@views/services";
 import { Input } from "@views/ui/input";
 import { Select } from "@views/ui/select";
 import { useEffect, useState } from "preact/hooks";
-import { FetchedSelect } from "./fetched-select";
 import { SettingsPage, SettingsRow } from "./form";
 import { useSettingsStore } from "./store";
 
@@ -14,7 +13,7 @@ const explanationLanguages = [
   { value: "Japanese", label: "日本語" },
   { value: "Korean", label: "한국어" },
   { value: "French", label: "Français" },
-  { value: "German", label: "Deutsch" },
+  { value: "German", label: "German" },
   { value: "Spanish", label: "Español" },
 ];
 
@@ -22,24 +21,43 @@ export function AiSettings({ onDirtyChange }: { onDirtyChange?: (dirty: boolean)
   const { config: configService, ai: aiService } = useServices();
   const store = useSettingsStore(configService.ai, aiConfigSchema, onDirtyChange);
   const config = store.config.value;
-  const busy = store.busy.value;
   const [models, setModels] = useState<string[]>([]);
+  const [loadingModels, setLoadingModels] = useState(false);
+  const [reloadTick, setReloadTick] = useState(0);
 
   useEffect(() => {
-    store.cancel("fetch");
-    setModels([]);
-  }, [config.baseUrl, config.apiKey, aiService, store]);
-
-  const fetchModels = () =>
-    store.runAction(
-      "fetch",
-      (signal) => aiService.listModels(aiConfigSchema.parse(config), signal),
-      {
-        pending: t("ai.fetching"),
-        success: (list) => t("ai.modelsAvailable", { count: list.length }),
-        onSuccess: setModels,
+    const parsed = aiConfigSchema.safeParse(config);
+    if (!parsed.success || !parsed.data.baseUrl) {
+      setModels([]);
+      return;
+    }
+    const controller = new AbortController();
+    const timer = setTimeout(
+      () => {
+        setLoadingModels(true);
+        void aiService.listModels(parsed.data, controller.signal).then(
+          (list) => {
+            if (!controller.signal.aborted) {
+              setModels(list);
+              setLoadingModels(false);
+            }
+          },
+          () => {
+            if (!controller.signal.aborted) {
+              setModels([]);
+              setLoadingModels(false);
+            }
+          },
+        );
       },
+      reloadTick > 0 ? 0 : 500,
     );
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [config.baseUrl, config.apiKey, reloadTick, aiService]);
 
   return (
     <SettingsPage
@@ -47,7 +65,6 @@ export function AiSettings({ onDirtyChange }: { onDirtyChange?: (dirty: boolean)
       description={t("ai.description")}
       store={store}
       onTest={(next, signal) => aiService.testConnection(next, signal)}
-      allowEditingWhileFetching
     >
       <SettingsRow label={t("ai.baseUrl")} htmlFor="ai-url" description={t("ai.baseUrlHint")}>
         <Input
@@ -56,10 +73,7 @@ export function AiSettings({ onDirtyChange }: { onDirtyChange?: (dirty: boolean)
           type="url"
           required
           value={config.baseUrl}
-          onInput={(event) => {
-            store.cancel("fetch");
-            store.change({ baseUrl: event.currentTarget.value });
-          }}
+          onInput={(event) => store.change({ baseUrl: event.currentTarget.value })}
         />
       </SettingsRow>
       <SettingsRow label={t("ai.apiKey")} htmlFor="ai-key" description={t("ai.apiKeyHint")}>
@@ -70,23 +84,36 @@ export function AiSettings({ onDirtyChange }: { onDirtyChange?: (dirty: boolean)
           value={config.apiKey}
           autocomplete="off"
           spellcheck={false}
-          onInput={(event) => {
-            store.cancel("fetch");
-            store.change({ apiKey: event.currentTarget.value });
-          }}
+          onInput={(event) => store.change({ apiKey: event.currentTarget.value })}
         />
       </SettingsRow>
       <SettingsRow label={t("ai.model")} htmlFor="ai-model" description={t("ai.modelHint")}>
-        <FetchedSelect
+        <Select
           id="ai-model"
+          name="model"
           value={config.model}
-          options={models}
-          loading={busy === "fetch"}
-          placeholder={t("ai.fetchFirst")}
-          fetchLabel={t("ai.fetchModels")}
-          onChange={(model) => store.change({ model })}
-          onFetch={() => void fetchModels()}
-        />
+          disabled={loadingModels && !models.length}
+          onFocus={() => {
+            if (!models.length && !loadingModels) setReloadTick((n) => n + 1);
+          }}
+          onChange={(event) => store.change({ model: event.currentTarget.value })}
+        >
+          <option value="" selected={!config.model} disabled={!models.length}>
+            {loadingModels && !models.length
+              ? t("ai.fetching")
+              : models.length
+                ? t("common.selectOption")
+                : t("ai.fetchFirst")}
+          </option>
+          {config.model && !models.includes(config.model) && (
+            <option value={config.model}>{t("common.current", { value: config.model })}</option>
+          )}
+          {models.map((option) => (
+            <option key={option} value={option}>
+              {option}
+            </option>
+          ))}
+        </Select>
       </SettingsRow>
 
       <SettingsRow label={t("ai.language")} htmlFor="ai-language">
@@ -98,7 +125,7 @@ export function AiSettings({ onDirtyChange }: { onDirtyChange?: (dirty: boolean)
         >
           {!explanationLanguages.some(({ value }) => value === config.responseLanguage) && (
             <option value={config.responseLanguage}>
-              {t("common.current", { value: config.responseLanguage || "Chinese" })}
+              {t("common.current", { value: config.responseLanguage })}
             </option>
           )}
           {explanationLanguages.map(({ value, label }) => (

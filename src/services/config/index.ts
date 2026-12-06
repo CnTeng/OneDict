@@ -8,7 +8,7 @@ import {
   syncedConfigSchema,
 } from "@common/config";
 import type { IConfigService, IConfigStore, IStorageAdapter } from "@common/services";
-import { bridgeGetSettings, bridgePutSettings } from "@services/anki/bridge";
+import { serverGetSettings, serverPutSettings } from "@services/server/client";
 import { ConfigStore } from "./store";
 
 const STALE_SYNC_MS = 5 * 60 * 1000;
@@ -51,7 +51,7 @@ export class ConfigService implements IConfigService {
     const server = await this.server.get();
     if (!server.url || !server.token) return;
     const [ai, anki] = await Promise.all([this.rawAi.get(), this.rawAnki.get()]);
-    const updatedAt = await bridgePutSettings(
+    const updatedAt = await serverPutSettings(
       server,
       syncedConfigSchema.parse({ ai, anki }),
       signal,
@@ -81,7 +81,7 @@ export class ConfigService implements IConfigService {
     const server = await this.server.get();
     if (!server.url || !server.token) return "skipped";
 
-    const remote = await bridgeGetSettings(server, signal);
+    const remote = await serverGetSettings(server, signal);
     this.lastCheckedAt = Date.now();
     if (!remote) return "skipped";
 

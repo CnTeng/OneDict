@@ -1,6 +1,6 @@
 import { serverConfigSchema } from "@common/config";
 import { t } from "@common/i18n";
-import { bridgeGetDecks, bridgePollConnect, bridgeStartConnect } from "@services/anki/bridge";
+import { serverPollConnect, serverStartConnect } from "@services/server/client";
 import { useServices } from "@views/services";
 import { Button } from "@views/ui/button";
 import { Input } from "@views/ui/input";
@@ -50,7 +50,7 @@ export function ServerSettings({
   onDirtyChange?: (dirty: boolean) => void;
   onOpenLink?: (url: string) => void;
 }) {
-  const { config: configService } = useServices();
+  const { config: configService, anki: ankiService } = useServices();
   const store = useSettingsStore(configService.server, serverConfigSchema, onDirtyChange);
   const config = store.config.value;
   const busy = store.busy.value;
@@ -66,7 +66,7 @@ export function ServerSettings({
     }
     const controller = new AbortController();
     setDeckCount("loading");
-    void bridgeGetDecks(config, controller.signal).then(
+    void ankiService.getDecks(undefined, controller.signal).then(
       (decks) => {
         if (!controller.signal.aborted) setDeckCount(decks.length);
       },
@@ -75,7 +75,7 @@ export function ServerSettings({
       },
     );
     return () => controller.abort();
-  }, [connected, config.url, config.token]);
+  }, [connected, config.url, config.token, ankiService]);
 
   const openUrl = (url: string) => {
     if (onOpenLink) onOpenLink(url);
@@ -87,13 +87,13 @@ export function ServerSettings({
       "connect",
       async (signal) => {
         const current = store.config.peek();
-        const started = await bridgeStartConnect(current.url, detectClientName(), signal);
+        const started = await serverStartConnect(current.url, detectClientName(), signal);
         openUrl(started.verification_url);
 
         const deadline = Date.now() + started.expires_in * 1000;
         while (Date.now() < deadline) {
           await sleep(1500, signal);
-          const polled = await bridgePollConnect(
+          const polled = await serverPollConnect(
             current.url,
             started.id,
             started.poll_secret,
