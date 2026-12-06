@@ -188,13 +188,15 @@ export class LookupStore {
 
   constructor(
     readonly request: LookupRequest,
-    private readonly services: Pick<IAppServices, "dictionary" | "ai" | "anki">,
+    private readonly services: Pick<IAppServices, "config" | "dictionary" | "ai" | "anki">,
   ) {
     this.context = signal(request.context?.context ?? "");
     this.aiStates = {
       language: new AiLookupState(this, "language"),
       domain: new AiLookupState(this, "domain"),
     };
+
+    services.config.syncIfStale();
 
     const tasks = services.dictionary.lookup(request);
     this.results.value = tasks.map(({ providerId, providerName, providerIconUrl }) => ({

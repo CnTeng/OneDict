@@ -1,5 +1,5 @@
 import type { AnkiCardAssets } from "@common/anki";
-import type { IAppServices, IFileService, IStorageAdapter } from "@common/services";
+import type { IAppServices, IStorageAdapter } from "@common/services";
 import { AiService } from "./ai";
 import { AnkiService } from "./anki";
 import { AudioService } from "./audio";
@@ -8,7 +8,6 @@ import { DictionaryService } from "./dict";
 
 interface AppServicesOptions {
   storage: IStorageAdapter;
-  file: IFileService;
   ankiAssets: AnkiCardAssets;
   createAudioElement: () => HTMLAudioElement;
   logger?: ConstructorParameters<typeof AiService>[1];
@@ -16,12 +15,11 @@ interface AppServicesOptions {
 
 export function createPlatformServices({
   storage,
-  file,
   ankiAssets,
   createAudioElement,
   logger,
 }: AppServicesOptions): () => IAppServices {
-  const config = new ConfigService(storage, file);
+  const config = new ConfigService(storage);
   const services: IAppServices = {
     config,
     dictionary: new DictionaryService(),

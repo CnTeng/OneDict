@@ -1,5 +1,5 @@
 import type { WordMemory } from "./anki";
-import type { AiConfig, AnkiConfig, ConfigBackup, ServerConfig } from "./config";
+import type { AiConfig, AnkiConfig, ServerConfig } from "./config";
 import type {
   AiExplainMode,
   LookupRequest,
@@ -23,18 +23,12 @@ export interface IConfigStore<T> {
   onDidChange(listener: (config: T) => void): () => void;
 }
 
-export interface IFileService {
-  read(extension: string, signal?: AbortSignal): Promise<string>;
-  write(filename: string, content: string, signal?: AbortSignal): Promise<void>;
-}
-
 export interface IConfigService {
   readonly server: IConfigStore<ServerConfig>;
   readonly anki: IConfigStore<AnkiConfig>;
   readonly ai: IConfigStore<AiConfig>;
-  readBackup(signal?: AbortSignal): Promise<ConfigBackup>;
-  writeBackup(signal?: AbortSignal): Promise<void>;
-  restoreBackup(backup: ConfigBackup): Promise<void>;
+  syncWithServer(signal?: AbortSignal): Promise<"pulled" | "pushed" | "skipped">;
+  syncIfStale(): void;
 }
 
 export interface AiExplainOptions {

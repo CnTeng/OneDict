@@ -102,6 +102,7 @@ export function ServerSettings({
           if (polled.status === "approved") {
             const next = { ...current, token: polled.token, email: polled.email };
             await configService.server.set(next);
+            await configService.syncWithServer(signal).catch(() => undefined);
             return next;
           }
           if (polled.status === "expired") {

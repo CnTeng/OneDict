@@ -171,31 +171,5 @@
     "ankiBridgeConnection": "无法连接 OneDict Server，请检查服务地址和网络。",
     "ankiBridgeConnectExpired": "授权已超时，请重新点击“连接”。",
     "ankiBridgeNoBaseModel": "OneDict Server 中未找到基础笔记类型，无法创建模板。"
-  },
-  "config": {
-    "invalidBackup": "文件必须包含 One Dictionary 的 ai 和 anki 设置对象。",
-    "restoreFailed": "部分设置保存失败，AI 或 Anki 设置可能已发生变化。请检查设置后重试。",
-    "ready": "已读取备份。请核对后确认导入，替换当前 AI 和 Anki 设置。",
-    "cancel": "取消",
-    "keyIncluded": "包含 API 密钥",
-    "noKey": "不含 API 密钥",
-    "title": "备份",
-    "local": "本地文件",
-    "description": "导出或恢复 AI 和 Anki 设置。",
-    "fileHint": "使用本地 onedict-config.json 文件。",
-    "reading": "正在读取本地备份……",
-    "export": "导出",
-    "exporting": "正在备份设置到本地文件……",
-    "exported": "已完成本地备份导出，请查看保存的文件。",
-    "restoring": "正在导入设置……",
-    "restored": "已导入 AI 和 Anki 设置。",
-    "import": "导入",
-    "confirmImport": "确认导入"
-  },
-  "file": {
-    "open": "打开文件",
-    "save": "保存文件",
-    "canceled": "已取消文件选择。",
-    "unreadable": "无法将该文件读取为文本。"
   }
 }
