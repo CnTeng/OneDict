@@ -3,7 +3,7 @@ import { t } from "@common/i18n";
 import { useServices } from "@views/services";
 import { Button } from "@views/ui/button";
 import { Select } from "@views/ui/select";
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { SettingsPage, SettingsRow } from "./form";
 import { useSettingsStore } from "./store";
 
@@ -16,6 +16,7 @@ export function AnkiSettings({ onDirtyChange }: { onDirtyChange?: (dirty: boolea
   const [loadingDecks, setLoadingDecks] = useState(false);
   const [reloadTick, setReloadTick] = useState(0);
   const [server, setServer] = useState<ServerConfig | null>(null);
+  const selectRef = useRef<HTMLSelectElement>(null);
   const connectedToServer = Boolean(server?.url && server?.token);
 
   useEffect(() => {
@@ -57,16 +58,18 @@ export function AnkiSettings({ onDirtyChange }: { onDirtyChange?: (dirty: boolea
     };
 
     const timer = setTimeout(load, connectedToServer || reloadTick > 0 ? 0 : 150);
-    const onVisible = () => {
-      if (document.visibilityState === "visible") load();
-    };
-    const onWindowFocus = () => load();
-    document.addEventListener("visibilitychange", onVisible);
-    window.addEventListener("focus", onWindowFocus);
+    const doc = selectRef.current?.ownerDocument;
+    const view = doc?.defaultView;
+    doc?.addEventListener(
+      "visibilitychange",
+      () => {
+        if (doc.visibilityState === "visible") load();
+      },
+      { signal: controller.signal },
+    );
+    view?.addEventListener("focus", load, { signal: controller.signal });
     return () => {
       clearTimeout(timer);
-      document.removeEventListener("visibilitychange", onVisible);
-      window.removeEventListener("focus", onWindowFocus);
       controller.abort();
     };
   }, [connectedToServer, config.connectUrl, server?.url, server?.token, reloadTick, ankiService]);
@@ -106,6 +109,7 @@ export function AnkiSettings({ onDirtyChange }: { onDirtyChange?: (dirty: boolea
     >
       <SettingsRow label={t("anki.deck")} htmlFor="anki-deck" description={t("anki.deckHint")}>
         <Select
+          ref={selectRef}
           id="anki-deck"
           name="deck"
           value={config.deck}
