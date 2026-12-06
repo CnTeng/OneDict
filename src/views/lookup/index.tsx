@@ -1,10 +1,11 @@
+import type { WordMemory } from "@common/anki";
 import { t } from "@common/i18n";
 import type { LookupRequest } from "@common/lookup";
 import { WordMetadata } from "@views/card/metadata";
 import { useServices } from "@views/services";
 import { Editor } from "@views/ui/editor";
 import { cn } from "cn";
-import { LoaderCircle, Sparkles } from "lucide-preact";
+import { BookCheck, LoaderCircle, Sparkles } from "lucide-preact";
 import { useEffect, useId, useMemo, useRef } from "preact/hooks";
 import { StatusMessage } from "./status";
 import { AI_SOURCE_ID, LookupStore, type SourceTab } from "./store";
@@ -77,6 +78,46 @@ function SourceTabs({
   );
 }
 
+function MemoryBadge({ notes }: { notes: WordMemory[] }) {
+  if (notes.length === 0) return null;
+  const best = notes[0];
+  const maxLapses = Math.max(...notes.map((n) => n.lapses));
+
+  const isLeech = maxLapses >= 2;
+  const label = isLeech
+    ? t("anki.memoryLapses", { count: maxLapses })
+    : best.state === "mature"
+      ? t("anki.memoryMature", { days: best.intervalDays })
+      : best.state === "young"
+        ? t("anki.memoryYoung", { days: best.intervalDays })
+        : best.state === "learning" || best.state === "relearning"
+          ? t("anki.memoryLearning")
+          : best.state === "suspended"
+            ? t("anki.memorySuspended")
+            : t("anki.memoryInAnki");
+
+  const tone = isLeech
+    ? "bg-destructive/12 text-destructive"
+    : best.state === "mature"
+      ? "bg-success/14 text-success"
+      : best.state === "young" || best.state === "learning" || best.state === "relearning"
+        ? "bg-primary-container/80 text-primary-container-foreground"
+        : "bg-muted text-muted-foreground";
+
+  return (
+    <span
+      title={label}
+      class={cn(
+        "inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium",
+        tone,
+      )}
+    >
+      <BookCheck class="size-3 shrink-0" />
+      <span>{label}</span>
+    </span>
+  );
+}
+
 export function LookupPanel({ request }: { request?: LookupRequest }) {
   const services = useServices();
   const panelRef = useRef<HTMLDivElement>(null);
@@ -115,14 +156,12 @@ export function LookupPanel({ request }: { request?: LookupRequest }) {
   return (
     <div ref={panelRef} class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
       <header class="glass-subtle flex shrink-0 items-center justify-between gap-3 px-4 pt-3 pb-1">
-        <h2
-          class={cn(
-            "text-foreground min-w-0 truncate text-lg leading-tight font-medium tracking-tight",
-            hasMetadata && "max-w-[55%] shrink-0",
-          )}
-        >
-          {store.request.text}
-        </h2>
+        <div class={cn("flex min-w-0 items-center gap-2", hasMetadata && "max-w-[60%] shrink-0")}>
+          <h2 class="text-foreground min-w-0 truncate text-lg leading-tight font-medium tracking-tight">
+            {store.request.text}
+          </h2>
+          <MemoryBadge notes={store.memory.value} />
+        </div>
         {metadata && (
           <WordMetadata
             metadata={metadata}

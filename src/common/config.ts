@@ -1,16 +1,19 @@
 import * as z from "zod";
 import { t } from "./i18n";
 
-export const ankiBackendSchema = z.enum(["ankiConnect", "ankiBridge"]);
+export const serverConfigSchema = z
+  .object({
+    url: z.string().trim().default("http://127.0.0.1:8766"),
+    token: z.string().trim().default(""),
+    email: z.string().trim().default(""),
+  })
+  .prefault({});
 
-export type AnkiBackend = z.output<typeof ankiBackendSchema>;
+export type ServerConfig = z.output<typeof serverConfigSchema>;
 
 export const ankiConfigSchema = z
   .object({
-    backend: ankiBackendSchema.default("ankiConnect"),
     connectUrl: z.string().trim().default("http://127.0.0.1:8765"),
-    bridgeUrl: z.string().trim().default("http://127.0.0.1:8766"),
-    bridgeToken: z.string().trim().default(""),
     deck: z.string().default("Default"),
   })
   .prefault({});

@@ -32,3 +32,16 @@ export interface AnkiNote {
   audio?: AnkiMedia[];
   picture?: AnkiMedia[];
 }
+
+export type WordMemoryState = "new" | "learning" | "relearning" | "young" | "mature" | "suspended";
+
+export interface WordMemory {
+  noteId: number;
+  state: WordMemoryState;
+  intervalDays: number;
+  reps: number;
+  lapses: number;
+  definitionText?: string;
+  hasContextField: boolean;
+  context?: string;
+}

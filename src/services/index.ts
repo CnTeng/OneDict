@@ -25,7 +25,7 @@ export function createPlatformServices({
   const services: IAppServices = {
     config,
     dictionary: new DictionaryService(),
-    anki: new AnkiService(config.anki, ankiAssets),
+    anki: new AnkiService(config.anki, config.server, ankiAssets),
     ai: new AiService(config.ai, logger),
     audio: new AudioService(createAudioElement),
   };
