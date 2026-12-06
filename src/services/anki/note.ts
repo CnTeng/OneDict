@@ -43,9 +43,8 @@ function createAudioItems(word: string, pronunciations: Pronunciation[]) {
   });
 }
 
-function createWordNotePayload(
+export function createWordNotePayload(
   deckName: string,
-  modelName: string,
   entry: WordEntry,
   context?: string,
 ): AnkiNote {
@@ -54,7 +53,7 @@ function createWordNotePayload(
 
   return {
     deckName,
-    modelName,
+    modelName: ANKI_MODEL_NAME,
     fields: {
       word: entry.word,
       definition: serializeField(definition),
@@ -69,6 +68,25 @@ function createWordNotePayload(
   };
 }
 
+export function createTextNotePayload(
+  deckName: string,
+  entry: TextEntry,
+  context?: string,
+): AnkiNote {
+  if (!entry.text.trim() || !entry.explanation.trim()) throw new Error(t("errors.textCard"));
+  return {
+    deckName,
+    modelName: ANKI_TEXT_MODEL_NAME,
+    fields: {
+      text: encodeFieldText(entry.text.trim()),
+      context: encodeFieldText(context?.trim() ?? ""),
+      explanation: encodeFieldText(entry.explanation.trim()),
+      version: serializeField(ANKI_TEXT_TEMPLATE_VERSION),
+    },
+    tags: [ANKI_TAG, "ai"],
+  };
+}
+
 async function createNote(request: AnkiRequest, note: AnkiNote): Promise<void> {
   await request("addNote", noteIdSchema, { note });
 }
@@ -79,7 +97,7 @@ export async function createWordNote(
   entry: WordEntry,
   context?: string,
 ): Promise<void> {
-  await createNote(request, createWordNotePayload(deckName, ANKI_MODEL_NAME, entry, context));
+  await createNote(request, createWordNotePayload(deckName, entry, context));
 }
 
 export async function createTextNote(
@@ -88,16 +106,5 @@ export async function createTextNote(
   entry: TextEntry,
   context?: string,
 ): Promise<void> {
-  if (!entry.text.trim() || !entry.explanation.trim()) throw new Error(t("errors.textCard"));
-  await createNote(request, {
-    deckName,
-    modelName: ANKI_TEXT_MODEL_NAME,
-    fields: {
-      text: encodeFieldText(entry.text.trim()),
-      context: encodeFieldText(context?.trim() ?? ""),
-      explanation: encodeFieldText(entry.explanation.trim()),
-      version: serializeField(ANKI_TEXT_TEMPLATE_VERSION),
-    },
-    tags: [ANKI_TAG, "ai"],
-  });
+  await createNote(request, createTextNotePayload(deckName, entry, context));
 }

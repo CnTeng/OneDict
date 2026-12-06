@@ -1,26 +1,14 @@
-# compiled output
 /dist
 /tmp
 /out-tsc
-
-# dependencies
 /node_modules
+*.zip
+*.xpi
+.DS_Store
 
-# IDE - VSCode
 .vscode/*
 !.vscode/settings.json
 !.vscode/tasks.json
 !.vscode/launch.json
 !.vscode/extensions.json
 *.code-workspace
-
-# Web store zip
-*.zip
-# allow package.json and other project json files to be committed
-!package.json
-
-# JS Beautify
-.jsbeautifyrc
-
-# for Mac
-.DS_Store

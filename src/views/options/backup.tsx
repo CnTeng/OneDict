@@ -170,7 +170,11 @@ export function ConfigImportDialog({
         </SettingsRow>
         <SettingsRow label={t("anki.title")}>
           <div class="space-y-1 text-sm break-all">
-            <p>{settings.anki.connectUrl}</p>
+            <p>
+              {settings.anki.backend === "ankiBridge"
+                ? settings.anki.bridgeUrl
+                : settings.anki.connectUrl}
+            </p>
             <p>{settings.anki.deck}</p>
           </div>
         </SettingsRow>

@@ -5,7 +5,7 @@ import { batch, computed, signal, useSignalEffect } from "@preact/signals";
 import { useEffect, useMemo } from "preact/hooks";
 import type * as z from "zod";
 
-export type SettingsAction = "save" | "test" | "fetch" | "template";
+export type SettingsAction = "save" | "test" | "fetch" | "template" | "connect";
 
 export interface SettingsStatus {
   level: "success" | "error" | "info";
@@ -81,6 +81,13 @@ export class SettingsStore<T extends Record<string, unknown>> {
     this.config.value = { ...this.config.peek(), ...patch };
   }
 
+  commit(next: T) {
+    batch(() => {
+      this.config.value = next;
+      this.saved.value = next;
+    });
+  }
+
   reset() {
     if (this.busy.peek()) return;
     batch(() => {
@@ -136,6 +143,10 @@ export class SettingsStore<T extends Record<string, unknown>> {
     return operation(signal)
       .then((result) => {
         if (this.disposed || signal.aborted) return;
+        if (this.current === request) {
+          this.current = undefined;
+          this.busy.value = undefined;
+        }
         messages.onSuccess?.(result);
         this.showStatus(
           "success",
