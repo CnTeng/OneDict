@@ -108,6 +108,8 @@
     "added": "已添加到 Anki",
     "adding": "正在添加到 Anki",
     "add": "添加到 Anki",
+    "appendContext": "追加当前语境到已有卡片",
+    "contextAppended": "已追加语境",
     "addFailed": "添加到 Anki 失败：{{error}}",
     "memoryInAnki": "已在 Anki",
     "memoryLearning": "学习中",

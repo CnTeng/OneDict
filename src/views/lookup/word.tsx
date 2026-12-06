@@ -4,9 +4,13 @@ import { WordDefinition } from "@views/card/definition";
 import { WordPronunciations } from "@views/card/pronunciations";
 import { useServices } from "@views/services";
 import { SearchX, TriangleAlert } from "lucide-preact";
-import { AddButton } from "./add-button";
+import { AddButton, type AddButtonMode } from "./add-button";
 import { StatusMessage } from "./status";
 import { type LookupStore, type WordLookupState, hasVisibleContent } from "./store";
+
+function normalizeText(value: string): string {
+  return value.trim().replace(/\s+/g, " ").toLowerCase();
+}
 
 function WordSkeleton({ provider }: { provider: string }) {
   return (
@@ -49,6 +53,25 @@ export function WordLookup({ store, result }: { store: LookupStore; result?: Wor
 
   const { entry } = state;
   const context = store.context.value;
+  const trimmedContext = context.trim();
+  const memoryNotes = store.memory.value;
+
+  const getButtonMode = (defText: string): AddButtonMode => {
+    const normalized = normalizeText(defText);
+    if (!normalized) return "add";
+    const matched = memoryNotes.find(
+      (item) => item.definitionText && normalizeText(item.definitionText) === normalized,
+    );
+    if (!matched) return "add";
+    if (
+      matched.hasContextField &&
+      trimmedContext &&
+      !(matched.context ?? "").includes(trimmedContext)
+    ) {
+      return "append";
+    }
+    return "saved";
+  };
 
   return (
     <section
@@ -58,22 +81,31 @@ export function WordLookup({ store, result }: { store: LookupStore; result?: Wor
       <WordPronunciations pronunciations={entry.pronunciations} audioService={audio} class="mb-2" />
       {entry.definitions.length > 0 && (
         <div class="divide-border flex flex-col divide-y">
-          {entry.definitions.map((definition, index) => (
-            <WordDefinition
-              key={index}
-              definition={definition}
-              index={index}
-              actions={
-                <AddButton
-                  key={JSON.stringify([entry.word, entry.metadata.providerId, definition, context])}
-                  onAdd={async () => {
-                    await anki.createWordNote({ ...entry, definitions: [definition] }, context);
-                    void store.refreshMemory();
-                  }}
-                />
-              }
-            />
-          ))}
+          {entry.definitions.map((definition, index) => {
+            const mode = getButtonMode(definition.text);
+            return (
+              <WordDefinition
+                key={index}
+                definition={definition}
+                index={index}
+                actions={
+                  <AddButton
+                    key={JSON.stringify([
+                      entry.word,
+                      entry.metadata.providerId,
+                      definition,
+                      context,
+                    ])}
+                    mode={mode}
+                    onAdd={async () => {
+                      await anki.createWordNote({ ...entry, definitions: [definition] }, context);
+                      void store.refreshMemory();
+                    }}
+                  />
+                }
+              />
+            );
+          })}
         </div>
       )}
     </section>
