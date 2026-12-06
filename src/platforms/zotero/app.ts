@@ -1,11 +1,9 @@
 import { ANKI_CARD_ASSETS } from "@platforms/anki/template";
 import { createPlatformServices } from "@services/index";
-import { ZoteroFileService } from "./file";
 import { ZoteroStorage } from "./storage";
 
 export const createAppServices = createPlatformServices({
   storage: new ZoteroStorage(),
-  file: new ZoteroFileService(),
   ankiAssets: ANKI_CARD_ASSETS,
   createAudioElement: () =>
     Zotero.getMainWindow().document.createElementNS(

@@ -1,5 +1,5 @@
 import type { AnkiCardAssets, AnkiModel, AnkiNote, WordMemory } from "@common/anki";
-import type { ServerConfig } from "@common/config";
+import { type ServerConfig, type SyncedConfig, syncedConfigSchema } from "@common/config";
 import { t } from "@common/i18n";
 import ky, { HTTPError, type Options, isNetworkError, isTimeoutError } from "ky";
 import * as z from "zod";
@@ -55,6 +55,10 @@ const memoryNoteSchema = z.object({
 const memoryResponseSchema = z.object({
   found: z.boolean(),
   notes: z.array(memoryNoteSchema),
+});
+const settingsResponseSchema = z.object({
+  settings: syncedConfigSchema.nullable(),
+  updated_at: z.number(),
 });
 const connectStartResponseSchema = z.object({
   id: z.string(),
@@ -210,6 +214,30 @@ export function bridgePollConnect(
     connectPollResponseSchema,
     signal,
   );
+}
+
+export async function bridgeGetSettings(
+  config: ServerConfig,
+  signal?: AbortSignal,
+): Promise<{ settings: SyncedConfig | null; updatedAt: number } | null> {
+  if (!config.url.trim() || !config.token.trim()) return null;
+  const request = createBridgeClient(config, signal);
+  const res = await request("v1/settings", settingsResponseSchema);
+  return { settings: res.settings, updatedAt: res.updated_at };
+}
+
+export async function bridgePutSettings(
+  config: ServerConfig,
+  settings: SyncedConfig,
+  signal?: AbortSignal,
+): Promise<number> {
+  if (!config.url.trim() || !config.token.trim()) return 0;
+  const request = createBridgeClient(config, signal);
+  const res = await request("v1/settings", settingsResponseSchema, {
+    method: "put",
+    json: { settings },
+  });
+  return res.updated_at;
 }
 
 export async function bridgeGetDecks(

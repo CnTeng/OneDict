@@ -1,64 +1,101 @@
 import {
   type AiConfig,
   type AnkiConfig,
-  type ConfigBackup,
   type ServerConfig,
   aiConfigSchema,
   ankiConfigSchema,
-  configBackupSchema,
   serverConfigSchema,
+  syncedConfigSchema,
 } from "@common/config";
-import { t } from "@common/i18n";
-import type { IConfigService, IConfigStore, IFileService, IStorageAdapter } from "@common/services";
+import type { IConfigService, IConfigStore, IStorageAdapter } from "@common/services";
+import { bridgeGetSettings, bridgePutSettings } from "@services/anki/bridge";
 import { ConfigStore } from "./store";
 
-const BACKUP_FILENAME = "onedict-config.json";
+const STALE_SYNC_MS = 5 * 60 * 1000;
+
+function withCloudPush<T>(store: IConfigStore<T>, push: () => void): IConfigStore<T> {
+  return {
+    get: () => store.get(),
+    onDidChange: (listener) => store.onDidChange(listener),
+    async set(config: T) {
+      await store.set(config);
+      push();
+    },
+  };
+}
 
 export class ConfigService implements IConfigService {
   readonly server: IConfigStore<ServerConfig>;
   readonly ai: IConfigStore<AiConfig>;
   readonly anki: IConfigStore<AnkiConfig>;
 
-  constructor(
-    storage: IStorageAdapter,
-    private readonly file: IFileService,
-  ) {
+  private readonly rawAi: ConfigStore<AiConfig>;
+  private readonly rawAnki: ConfigStore<AnkiConfig>;
+  private lastSyncedAt = 0;
+  private lastCheckedAt = 0;
+  private inflightSync?: Promise<"pulled" | "pushed" | "skipped">;
+
+  constructor(storage: IStorageAdapter) {
     this.server = new ConfigStore("extensions.onedict.config.server", serverConfigSchema, storage);
-    this.ai = new ConfigStore("extensions.onedict.config.ai", aiConfigSchema, storage);
-    this.anki = new ConfigStore("extensions.onedict.config.anki", ankiConfigSchema, storage);
+    this.rawAi = new ConfigStore("extensions.onedict.config.ai", aiConfigSchema, storage);
+    this.rawAnki = new ConfigStore("extensions.onedict.config.anki", ankiConfigSchema, storage);
+
+    const schedulePush = () => {
+      void this.pushToServer().catch(() => undefined);
+    };
+    this.ai = withCloudPush(this.rawAi, schedulePush);
+    this.anki = withCloudPush(this.rawAnki, schedulePush);
   }
 
-  readBackup(signal?: AbortSignal): Promise<ConfigBackup> {
-    signal?.throwIfAborted();
-    return this.file
-      .read("json", signal)
-      .then((text) => {
-        signal?.throwIfAborted();
-        return configBackupSchema.safeParse(JSON.parse(text));
-      })
-      .then((result) => {
-        if (!result.success) throw new Error(t("config.invalidBackup"));
-        return result.data;
-      })
-      .catch((error: unknown) => {
-        if (error instanceof SyntaxError)
-          throw new Error(t("config.invalidBackup"), { cause: error });
-        throw error;
-      });
+  private async pushToServer(signal?: AbortSignal): Promise<void> {
+    const server = await this.server.get();
+    if (!server.url || !server.token) return;
+    const [ai, anki] = await Promise.all([this.rawAi.get(), this.rawAnki.get()]);
+    const updatedAt = await bridgePutSettings(
+      server,
+      syncedConfigSchema.parse({ ai, anki }),
+      signal,
+    );
+    if (updatedAt > 0) {
+      this.lastSyncedAt = updatedAt;
+      this.lastCheckedAt = Date.now();
+    }
   }
 
-  async writeBackup(signal?: AbortSignal): Promise<void> {
-    signal?.throwIfAborted();
-    const [ai, anki] = await Promise.all([this.ai.get(), this.anki.get()]);
-    signal?.throwIfAborted();
-    const content = JSON.stringify(configBackupSchema.parse({ ai, anki }), null, 2);
-    await this.file.write(BACKUP_FILENAME, content, signal);
+  syncWithServer(signal?: AbortSignal): Promise<"pulled" | "pushed" | "skipped"> {
+    if (this.inflightSync) return this.inflightSync;
+    const task = this.runSync(signal).finally(() => {
+      this.inflightSync = undefined;
+    });
+    this.inflightSync = task;
+    return task;
   }
 
-  async restoreBackup(backup: ConfigBackup): Promise<void> {
-    const parsed = configBackupSchema.parse(backup);
-    const results = await Promise.allSettled([this.ai.set(parsed.ai), this.anki.set(parsed.anki)]);
-    if (results.some((result) => result.status === "rejected"))
-      throw new Error(t("config.restoreFailed"));
+  syncIfStale(): void {
+    if (this.inflightSync) return;
+    if (Date.now() - this.lastCheckedAt < STALE_SYNC_MS) return;
+    void this.syncWithServer().catch(() => undefined);
+  }
+
+  private async runSync(signal?: AbortSignal): Promise<"pulled" | "pushed" | "skipped"> {
+    const server = await this.server.get();
+    if (!server.url || !server.token) return "skipped";
+
+    const remote = await bridgeGetSettings(server, signal);
+    this.lastCheckedAt = Date.now();
+    if (!remote) return "skipped";
+
+    if (remote.settings) {
+      if (remote.updatedAt !== this.lastSyncedAt) {
+        await Promise.all([
+          this.rawAi.set(remote.settings.ai),
+          this.rawAnki.set(remote.settings.anki),
+        ]);
+        this.lastSyncedAt = remote.updatedAt;
+      }
+      return "pulled";
+    }
+    await this.pushToServer(signal);
+    return "pushed";
   }
 }

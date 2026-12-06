@@ -40,9 +40,9 @@ export const aiConfigSchema = z
 
 export type AiConfig = z.output<typeof aiConfigSchema>;
 
-export const configBackupSchema = z.strictObject({
-  ai: aiConfigSchema.unwrap(),
-  anki: ankiConfigSchema.unwrap(),
+export const syncedConfigSchema = z.object({
+  ai: aiConfigSchema,
+  anki: ankiConfigSchema,
 });
 
-export type ConfigBackup = z.output<typeof configBackupSchema>;
+export type SyncedConfig = z.output<typeof syncedConfigSchema>;

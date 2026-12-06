@@ -171,31 +171,5 @@
     "ankiBridgeConnection": "Could not connect to OneDict Server. Check the server URL and network.",
     "ankiBridgeConnectExpired": "Authorization timed out. Click Connect to try again.",
     "ankiBridgeNoBaseModel": "No existing note type was found in OneDict Server to create templates from."
-  },
-  "config": {
-    "invalidBackup": "This file must contain One Dictionary settings with ai and anki objects.",
-    "restoreFailed": "Some settings could not be saved. AI or Anki settings may have changed. Check your settings before retrying.",
-    "ready": "Backup loaded. Review it, then confirm import to replace your AI and Anki settings.",
-    "cancel": "Cancel",
-    "keyIncluded": "API key included",
-    "noKey": "No API key",
-    "title": "Backup",
-    "local": "Local file",
-    "description": "Export or restore your AI and Anki settings.",
-    "fileHint": "Save or load onedict-config.json locally.",
-    "reading": "Reading local backup...",
-    "export": "Export",
-    "exporting": "Backing up settings to a local file...",
-    "exported": "Local backup export completed. Check your saved files.",
-    "restoring": "Importing settings...",
-    "restored": "AI and Anki settings imported.",
-    "import": "Import",
-    "confirmImport": "Confirm import"
-  },
-  "file": {
-    "open": "Open file",
-    "save": "Save file",
-    "canceled": "File selection canceled.",
-    "unreadable": "Could not read this file as text."
   }
 }

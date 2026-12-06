@@ -1,18 +1,17 @@
 import { t } from "@common/i18n";
+import { useServices } from "@views/services";
 import { cn } from "cn";
-import { Cloud, FolderArchive, Info, type LucideIcon, Sparkles, Star } from "lucide-preact";
+import { Cloud, Info, type LucideIcon, Sparkles, Star } from "lucide-preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { AboutSettings } from "./about";
 import { AiSettings } from "./ai";
 import { AnkiSettings } from "./anki";
-import { BackupSettings } from "./backup";
 import { ServerSettings } from "./server";
 
 const sections: readonly { id: string; label: string; icon: LucideIcon }[] = [
   { id: "server", label: "server.title", icon: Cloud },
   { id: "ai", label: "ai.title", icon: Sparkles },
   { id: "anki", label: "anki.title", icon: Star },
-  { id: "backup", label: "config.title", icon: FolderArchive },
   { id: "about", label: "about.title", icon: Info },
 ];
 
@@ -21,9 +20,16 @@ interface OptionsPageProps {
 }
 
 export function OptionsPage({ onOpenLink }: OptionsPageProps) {
-  const [selectedId, setSelectedId] = useState("ai");
+  const { config } = useServices();
+  const [selectedId, setSelectedId] = useState("server");
   const [dirty, setDirty] = useState(false);
   const root = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void config.syncWithServer(controller.signal).catch(() => undefined);
+    return () => controller.abort();
+  }, [config]);
 
   useEffect(() => {
     const view = root.current?.ownerDocument.defaultView;
@@ -80,8 +86,6 @@ export function OptionsPage({ onOpenLink }: OptionsPageProps) {
           <AiSettings onDirtyChange={setDirty} />
         ) : selectedId === "anki" ? (
           <AnkiSettings onDirtyChange={setDirty} />
-        ) : selectedId === "backup" ? (
-          <BackupSettings />
         ) : (
           <AboutSettings onOpenLink={onOpenLink} />
         )}
