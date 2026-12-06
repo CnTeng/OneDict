@@ -75,6 +75,26 @@ export function ContentPopover({ host }: { host: HTMLElement }) {
     };
 
     window.addEventListener(
+      "pointerdown",
+      (event) => {
+        if (!event.composedPath().includes(host) && button.matches(":popover-open")) {
+          button.hidePopover();
+        }
+      },
+      { ...options, capture: true },
+    );
+    document.addEventListener(
+      "selectionchange",
+      () => {
+        if (!button.matches(":popover-open")) return;
+        const selection = document.getSelection();
+        if (selection?.type !== "Range" || !selection.toString().trim()) {
+          button.hidePopover();
+        }
+      },
+      options,
+    );
+    window.addEventListener(
       "click",
       (event) => {
         if (event.button !== 0 || event.composedPath().includes(host)) return;
@@ -93,7 +113,14 @@ export function ContentPopover({ host }: { host: HTMLElement }) {
       },
       { ...options, capture: true },
     );
-    button.addEventListener("click", () => frame.showPopover(), options);
+    button.addEventListener(
+      "click",
+      () => {
+        button.hidePopover();
+        frame.showPopover();
+      },
+      options,
+    );
     window.addEventListener(
       "message",
       (event) => {
