@@ -1,4 +1,5 @@
-import type { AiConfig, AnkiConfig, ConfigBackup } from "./config";
+import type { WordMemory } from "./anki";
+import type { AiConfig, AnkiConfig, ConfigBackup, ServerConfig } from "./config";
 import type {
   AiExplainMode,
   LookupRequest,
@@ -28,6 +29,7 @@ export interface IFileService {
 }
 
 export interface IConfigService {
+  readonly server: IConfigStore<ServerConfig>;
   readonly anki: IConfigStore<AnkiConfig>;
   readonly ai: IConfigStore<AiConfig>;
   readBackup(signal?: AbortSignal): Promise<ConfigBackup>;
@@ -60,6 +62,7 @@ export interface IAudioService {
 export interface IAnkiService {
   createWordNote(entry: WordEntry, context?: string): Promise<void>;
   createTextNote(entry: TextEntry, context?: string): Promise<void>;
+  getWordMemory(word: string, signal?: AbortSignal): Promise<WordMemory[]>;
   getDecks(config?: AnkiConfig, signal?: AbortSignal): Promise<string[]>;
   syncTemplate(config?: AnkiConfig, signal?: AbortSignal): Promise<void>;
 }

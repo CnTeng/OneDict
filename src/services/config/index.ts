@@ -2,9 +2,11 @@ import {
   type AiConfig,
   type AnkiConfig,
   type ConfigBackup,
+  type ServerConfig,
   aiConfigSchema,
   ankiConfigSchema,
   configBackupSchema,
+  serverConfigSchema,
 } from "@common/config";
 import { t } from "@common/i18n";
 import type { IConfigService, IConfigStore, IFileService, IStorageAdapter } from "@common/services";
@@ -13,6 +15,7 @@ import { ConfigStore } from "./store";
 const BACKUP_FILENAME = "onedict-config.json";
 
 export class ConfigService implements IConfigService {
+  readonly server: IConfigStore<ServerConfig>;
   readonly ai: IConfigStore<AiConfig>;
   readonly anki: IConfigStore<AnkiConfig>;
 
@@ -20,6 +23,7 @@ export class ConfigService implements IConfigService {
     storage: IStorageAdapter,
     private readonly file: IFileService,
   ) {
+    this.server = new ConfigStore("extensions.onedict.config.server", serverConfigSchema, storage);
     this.ai = new ConfigStore("extensions.onedict.config.ai", aiConfigSchema, storage);
     this.anki = new ConfigStore("extensions.onedict.config.anki", ankiConfigSchema, storage);
   }

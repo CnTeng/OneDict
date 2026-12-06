@@ -1,13 +1,15 @@
 import { t } from "@common/i18n";
 import { cn } from "cn";
-import { FolderArchive, Info, type LucideIcon, Sparkles, Star } from "lucide-preact";
+import { Cloud, FolderArchive, Info, type LucideIcon, Sparkles, Star } from "lucide-preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { AboutSettings } from "./about";
 import { AiSettings } from "./ai";
 import { AnkiSettings } from "./anki";
 import { BackupSettings } from "./backup";
+import { ServerSettings } from "./server";
 
 const sections: readonly { id: string; label: string; icon: LucideIcon }[] = [
+  { id: "server", label: "server.title", icon: Cloud },
   { id: "ai", label: "ai.title", icon: Sparkles },
   { id: "anki", label: "anki.title", icon: Star },
   { id: "backup", label: "config.title", icon: FolderArchive },
@@ -72,10 +74,12 @@ export function OptionsPage({ onOpenLink }: OptionsPageProps) {
       </nav>
 
       <main key={selectedId} class="animate-sidebar-enter min-w-0 flex-1 px-5 py-6 sm:px-7">
-        {selectedId === "ai" ? (
+        {selectedId === "server" ? (
+          <ServerSettings onDirtyChange={setDirty} onOpenLink={onOpenLink} />
+        ) : selectedId === "ai" ? (
           <AiSettings onDirtyChange={setDirty} />
         ) : selectedId === "anki" ? (
-          <AnkiSettings onDirtyChange={setDirty} onOpenLink={onOpenLink} />
+          <AnkiSettings onDirtyChange={setDirty} />
         ) : selectedId === "backup" ? (
           <BackupSettings />
         ) : (

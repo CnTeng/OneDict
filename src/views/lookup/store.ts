@@ -1,3 +1,4 @@
+import type { WordMemory } from "@common/anki";
 import { errorMessage } from "@common/error";
 import { t } from "@common/i18n";
 import type {
@@ -179,12 +180,15 @@ export class LookupStore {
     ];
   });
 
+  readonly memory = signal<WordMemory[]>([]);
+
   private manualSelection = false;
   private disposed = false;
+  private memoryController?: AbortController;
 
   constructor(
     readonly request: LookupRequest,
-    private readonly services: Pick<IAppServices, "dictionary" | "ai">,
+    private readonly services: Pick<IAppServices, "dictionary" | "ai" | "anki">,
   ) {
     this.context = signal(request.context?.context ?? "");
     this.aiStates = {
@@ -204,6 +208,24 @@ export class LookupStore {
     for (const task of tasks) {
       void task.result.then((result) => this.applyResult(task.providerId, result));
     }
+
+    if (request.text.trim().length > 0 && request.text.trim().length <= 64) {
+      void this.refreshMemory();
+    }
+  }
+
+  refreshMemory() {
+    this.memoryController?.abort();
+    const controller = new AbortController();
+    this.memoryController = controller;
+    return this.services.anki.getWordMemory(this.request.text, controller.signal).then(
+      (result) => {
+        if (!this.disposed && !controller.signal.aborted) {
+          this.memory.value = result;
+        }
+      },
+      () => undefined,
+    );
   }
 
   select(id: string) {
@@ -240,6 +262,7 @@ export class LookupStore {
 
   dispose() {
     this.disposed = true;
+    this.memoryController?.abort();
     this.aiStates.language.dispose();
     this.aiStates.domain.dispose();
   }

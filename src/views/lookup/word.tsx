@@ -66,9 +66,10 @@ export function WordLookup({ store, result }: { store: LookupStore; result?: Wor
               actions={
                 <AddButton
                   key={JSON.stringify([entry.word, entry.metadata.providerId, definition, context])}
-                  onAdd={() =>
-                    anki.createWordNote({ ...entry, definitions: [definition] }, context)
-                  }
+                  onAdd={async () => {
+                    await anki.createWordNote({ ...entry, definitions: [definition] }, context);
+                    void store.refreshMemory();
+                  }}
                 />
               }
             />

@@ -1,5 +1,5 @@
-import type { AnkiCardAssets, AnkiModel, AnkiNote } from "@common/anki";
-import type { AnkiConfig } from "@common/config";
+import type { AnkiCardAssets, AnkiModel, AnkiNote, WordMemory } from "@common/anki";
+import type { ServerConfig } from "@common/config";
 import { t } from "@common/i18n";
 import ky, { HTTPError, type Options, isNetworkError, isTimeoutError } from "ky";
 import * as z from "zod";
@@ -42,6 +42,20 @@ const notetypeSchema = z.looseObject({
 
 const mediaResponseSchema = z.object({ filename: z.string() });
 const noteResponseSchema = z.object({ id: z.number() });
+const memoryNoteSchema = z.object({
+  note_id: z.number(),
+  state: z.enum(["new", "learning", "relearning", "young", "mature", "suspended"]),
+  interval_days: z.number(),
+  reps: z.number(),
+  lapses: z.number(),
+  definition_text: z.string().nullable().optional(),
+  has_context_field: z.boolean(),
+  context: z.string().nullable().optional(),
+});
+const memoryResponseSchema = z.object({
+  found: z.boolean(),
+  notes: z.array(memoryNoteSchema),
+});
 const connectStartResponseSchema = z.object({
   id: z.string(),
   poll_secret: z.string(),
@@ -74,9 +88,9 @@ function normalizeBridgeUrl(url: string): string {
   return trimmed;
 }
 
-function createBridgeClient(config: AnkiConfig, signal?: AbortSignal) {
-  const baseUrl = normalizeBridgeUrl(config.bridgeUrl);
-  const token = config.bridgeToken.trim();
+function createBridgeClient(config: ServerConfig, signal?: AbortSignal) {
+  const baseUrl = normalizeBridgeUrl(config.url);
+  const token = config.token.trim();
   if (!token) throw new Error(t("errors.ankiBridgeToken"));
 
   const client = ky.create({
@@ -155,9 +169,7 @@ async function postBridgePublic<S extends z.ZodType>(
 ): Promise<z.output<S>> {
   const baseUrl = normalizeBridgeUrl(bridgeUrl);
   try {
-    const data = await ky
-      .post(`${baseUrl}/${path}`, { json, signal, retry: 0 })
-      .json();
+    const data = await ky.post(`${baseUrl}/${path}`, { json, signal, retry: 0 }).json();
     return z.parse(schema, data);
   } catch (error) {
     if (isNetworkError(error) || isTimeoutError(error)) {
@@ -200,14 +212,54 @@ export function bridgePollConnect(
   );
 }
 
-export async function bridgeGetDecks(config: AnkiConfig, signal?: AbortSignal): Promise<string[]> {
+export async function bridgeGetDecks(
+  config: ServerConfig,
+  signal?: AbortSignal,
+): Promise<string[]> {
   const request = createBridgeClient(config, signal);
   const { decks } = await request("v1/decks", decksResponseSchema);
   return decks.map((deck) => deck.name);
 }
 
+export async function bridgeGetWordMemory(
+  config: ServerConfig,
+  word: string,
+  signal?: AbortSignal,
+): Promise<WordMemory[]> {
+  const trimmed = word.trim();
+  if (!trimmed || !config.url.trim() || !config.token.trim()) return [];
+  const request = createBridgeClient(config, signal);
+  const res = await request(`v1/memory?word=${encodeURIComponent(trimmed)}`, memoryResponseSchema);
+  if (!res.found) return [];
+  return res.notes.map((item) => ({
+    noteId: item.note_id,
+    state: item.state,
+    intervalDays: item.interval_days,
+    reps: item.reps,
+    lapses: item.lapses,
+    definitionText: item.definition_text ?? undefined,
+    hasContextField: item.has_context_field,
+    context: item.context ?? undefined,
+  }));
+}
+
+function normalizeText(value: string): string {
+  return value.trim().replace(/\s+/g, " ").toLowerCase();
+}
+
+function extractNoteDefinitionText(raw?: string): string {
+  if (!raw) return "";
+  try {
+    const parsed = JSON.parse(raw) as { text?: unknown };
+    if (typeof parsed.text === "string") return normalizeText(parsed.text);
+  } catch {
+    // Plain text fallback
+  }
+  return normalizeText(raw);
+}
+
 export async function bridgeSyncModels(
-  config: AnkiConfig,
+  config: ServerConfig,
   assets: AnkiCardAssets,
   signal?: AbortSignal,
 ): Promise<void> {
@@ -246,13 +298,37 @@ export async function bridgeSyncModels(
 }
 
 export async function bridgeCreateNote(
-  config: AnkiConfig,
+  config: ServerConfig,
   note: AnkiNote,
   model: AnkiModel,
   marker: string,
   signal?: AbortSignal,
 ): Promise<void> {
   const request = createBridgeClient(config, signal);
+
+  // Seamless dedup + context append: if a card with the exact same word & definition
+  // already exists, silently append the new context sentence instead of creating a duplicate.
+  const word = note.fields.word?.trim();
+  const incomingDef = extractNoteDefinitionText(note.fields.definition);
+  if (word && incomingDef) {
+    const existingNotes = await bridgeGetWordMemory(config, word, signal).catch(() => []);
+    const matched = existingNotes.find(
+      (item) => item.definitionText && normalizeText(item.definitionText) === incomingDef,
+    );
+    if (matched) {
+      const addition = (note.fields.context ?? "").trim();
+      const base = (matched.context ?? "").trim();
+      if (matched.hasContextField && addition && !base.includes(addition)) {
+        const merged = base ? `${base}\n\n${addition}` : addition;
+        await request(`v1/notes/${matched.noteId}`, noteResponseSchema, {
+          method: "patch",
+          json: { fields: { context: merged } },
+        });
+      }
+      return;
+    }
+  }
+
   const [{ decks }, { notetypes }] = await Promise.all([
     request("v1/decks", decksResponseSchema),
     request("v1/notetypes", notetypesResponseSchema),
@@ -305,7 +381,7 @@ export async function bridgeCreateNote(
       deck_id: deck.id,
       fields,
       tags: note.tags ?? [],
-      allow_duplicate: false,
+      allow_duplicate: true,
     },
   });
 }
