@@ -1,6 +1,13 @@
 import { type ServerConfig, type SyncedConfig, syncedConfigSchema } from "@common/config";
 import { t } from "@common/i18n";
-import ky, { HTTPError, type Options, isNetworkError, isTimeoutError } from "ky";
+import ky, {
+  type Options,
+  type StandardSchemaV1,
+  type StandardSchemaV1InferOutput,
+  isHTTPError,
+  isNetworkError,
+  isTimeoutError,
+} from "ky";
 import * as z from "zod";
 
 const serverErrorSchema = z.object({
@@ -30,11 +37,11 @@ const settingsResponseSchema = z.object({
 
 export type ServerConnectStart = z.output<typeof connectStartResponseSchema>;
 export type ServerConnectPoll = z.output<typeof connectPollResponseSchema>;
-export type ServerRequest = <S extends z.ZodType>(
+export type ServerRequest = <S extends StandardSchemaV1>(
   path: string,
   schema: S,
   options?: Options,
-) => Promise<z.output<S>>;
+) => Promise<StandardSchemaV1InferOutput<S>>;
 
 function normalizeServerUrl(url: string): string {
   const trimmed = url.trim().replace(/\/+$/, "");
@@ -46,7 +53,7 @@ async function handleServerError(error: unknown, authenticated: boolean): Promis
   if (isNetworkError(error) || isTimeoutError(error)) {
     throw new Error(t("errors.ankiBridgeConnection"), { cause: error });
   }
-  if (error instanceof HTTPError) {
+  if (isHTTPError(error)) {
     const parsed = serverErrorSchema.safeParse(await error.response.json().catch(() => null));
     const code = parsed.success ? parsed.data.error.code : undefined;
     if (authenticated && (error.response.status === 401 || code === "unauthorized")) {
@@ -74,30 +81,28 @@ export function createServerClient(config: ServerConfig, signal?: AbortSignal): 
     retry: 0,
   });
 
-  return <S extends z.ZodType>(
+  return <S extends StandardSchemaV1>(
     path: string,
     schema: S,
     options?: Options,
-  ): Promise<z.output<S>> => {
+  ): Promise<StandardSchemaV1InferOutput<S>> => {
     signal?.throwIfAborted();
     return client(path, options)
-      .json()
-      .then((data) => z.parse(schema, data))
+      .json(schema)
       .catch((error) => handleServerError(error, true));
   };
 }
 
-async function postPublic<S extends z.ZodType>(
+async function postPublic<S extends StandardSchemaV1>(
   serverUrl: string,
   path: string,
   json: unknown,
   schema: S,
   signal?: AbortSignal,
-): Promise<z.output<S>> {
+): Promise<StandardSchemaV1InferOutput<S>> {
   const baseUrl = normalizeServerUrl(serverUrl);
   try {
-    const data = await ky.post(`${baseUrl}/${path}`, { json, signal, retry: 0 }).json();
-    return z.parse(schema, data);
+    return await ky.post(`${baseUrl}/${path}`, { json, signal, retry: 0 }).json(schema);
   } catch (error) {
     return handleServerError(error, false);
   }

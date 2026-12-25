@@ -1,5 +1,5 @@
 import type { AnkiCardAssets } from "@common/anki";
-import bundle from "../index.tsx?name=AnkiCard&base64&iife";
+import bundle from "../index.tsx" with { type: "iife", name: "AnkiCard", base64: "true" };
 import textBackHbs from "./text-back.hbs?raw";
 import textFrontHbs from "./text-front.hbs?raw";
 import backHbs from "./word-back.hbs?raw";
